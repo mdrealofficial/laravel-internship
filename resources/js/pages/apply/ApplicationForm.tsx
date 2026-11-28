@@ -654,69 +654,52 @@ export default function ApplicationFormPage() {
     const startDate = form.start_date;
 
     return (
-      <div
-        className="min-h-screen py-10 px-4"
-        style={{
-          background: '#f8fafc',
-          backgroundImage: `
-            linear-gradient(rgba(99,102,241,0.04) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(99,102,241,0.04) 1px, transparent 1px)
-          `,
-          backgroundSize: '36px 36px',
-        }}
-      >
+      <div className="min-h-screen bg-slate-50/70 py-10 px-4">
         <div className="mx-auto max-w-2xl">
           {/* Back link */}
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-indigo-600 transition-colors mb-6"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors mb-5"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Opportunities
           </Link>
 
           {/* Card */}
-          <div className="rounded-2xl bg-white border border-gray-200 shadow-lg overflow-hidden">
-
-            {/* ── Top gradient accent stripe ───────────────────────── */}
-            <div
-              className="h-1.5 w-full"
-              style={{ background: 'linear-gradient(90deg, #6366f1, #8b5cf6, #06b6d4)' }}
-            />
-
+          <div className="rounded-xl bg-white border border-slate-200/90 shadow-sm overflow-hidden">
             {/* ── Header ───────────────────────────────────────────── */}
-            <div className="px-6 pt-8 pb-6 sm:px-8 border-b border-gray-100">
+            <div className="px-6 pt-7 pb-6 sm:px-8 border-b border-slate-100">
               {/* Badges row */}
-              <div className="flex flex-wrap items-center gap-2 mb-4">
+              <div className="flex flex-wrap items-center gap-2 mb-3.5">
                 <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold border ${
+                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium border ${
                     isPaid
-                      ? 'bg-green-50 text-green-700 border-green-200'
-                      : 'bg-amber-50 text-amber-700 border-amber-200'
+                      ? 'bg-emerald-50/70 text-emerald-700 border-emerald-200/80'
+                      : 'bg-slate-100/80 text-slate-700 border-slate-200'
                   }`}
                 >
                   <BadgeDollarSign className="h-3.5 w-3.5" />
                   {isPaid ? 'Paid Internship' : 'Unpaid Internship'}
                 </span>
                 {form.batch_name && (
-                  <span className="inline-flex items-center rounded-full bg-slate-50 border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-600">
+                  <span className="inline-flex items-center rounded-md bg-slate-50 border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600">
                     {form.batch_name}
                   </span>
                 )}
               </div>
 
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 leading-tight mb-2">
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 leading-tight mb-2">
                 {form.title}
               </h1>
               {Array.isArray(form.seeking_positions) && form.seeking_positions.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1.5 mt-2 mb-3">
-                  <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Seeking Positions:</span>
+                <div className="flex flex-wrap items-center gap-1.5 mt-2.5 mb-3">
+                  <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Positions:</span>
                   <div className="flex flex-wrap gap-1.5">
                     {form.seeking_positions.map((pos, idx) => (
                       <Badge
                         key={idx}
                         variant="secondary"
-                        className="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100 rounded-md font-medium text-[11px] px-2 py-0.5"
+                        className="bg-slate-100 hover:bg-slate-200/70 text-slate-700 border border-slate-200/80 rounded-md font-medium text-[11px] px-2 py-0.5"
                       >
                         {pos}
                       </Badge>
@@ -725,7 +708,7 @@ export default function ApplicationFormPage() {
                 </div>
               )}
               {form.description && !form.seo_meta?.hidden_sections?.description && (
-                <FormattedText text={form.description} className="text-sm text-gray-500 leading-relaxed space-y-2 mt-3" />
+                <FormattedText text={form.description} className="text-sm text-slate-600 leading-relaxed space-y-2 mt-3" />
               )}
 
               {form.responsibilities && !form.seo_meta?.hidden_sections?.responsibilities && (
@@ -758,38 +741,26 @@ export default function ApplicationFormPage() {
 
               {/* ── Key info pills ──────────────────────────────────── */}
               {(startDate || form.deadline || form.department) && (
-                <div className="flex flex-wrap gap-3 mt-5">
+                <div className="flex flex-wrap gap-2.5 mt-5 pt-4 border-t border-slate-100">
                   {startDate && (
-                    <div className="flex items-center gap-2 rounded-xl bg-indigo-50 border border-indigo-100 px-3.5 py-2.5">
-                      <div className="flex-shrink-0 rounded-lg bg-indigo-100 p-1.5">
-                        <CalendarDays className="h-3.5 w-3.5 text-indigo-600" />
-                      </div>
-                      <div>
-                        <p className="text-[10px] font-semibold text-indigo-400 uppercase tracking-wide leading-none mb-0.5">Starts</p>
-                        <p className="text-xs font-bold text-indigo-700">{format(new Date(startDate), 'MMM d, yyyy')}</p>
-                      </div>
+                    <div className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-1.5">
+                      <CalendarDays className="h-3.5 w-3.5 text-slate-500" />
+                      <span className="text-xs text-slate-500">Starts:</span>
+                      <span className="text-xs font-semibold text-slate-800">{format(new Date(startDate), 'MMM d, yyyy')}</span>
                     </div>
                   )}
                   {form.deadline && (
-                    <div className="flex items-center gap-2 rounded-xl bg-orange-50 border border-orange-100 px-3.5 py-2.5">
-                      <div className="flex-shrink-0 rounded-lg bg-orange-100 p-1.5">
-                        <Clock className="h-3.5 w-3.5 text-orange-600" />
-                      </div>
-                      <div>
-                        <p className="text-[10px] font-semibold text-orange-400 uppercase tracking-wide leading-none mb-0.5">Deadline</p>
-                        <p className="text-xs font-bold text-orange-700">{format(new Date(form.deadline), 'MMM d, yyyy')}</p>
-                      </div>
+                    <div className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-1.5">
+                      <Clock className="h-3.5 w-3.5 text-slate-500" />
+                      <span className="text-xs text-slate-500">Deadline:</span>
+                      <span className="text-xs font-semibold text-slate-800">{format(new Date(form.deadline), 'MMM d, yyyy')}</span>
                     </div>
                   )}
                   {form.department && (
-                    <div className="flex items-center gap-2 rounded-xl bg-gray-50 border border-gray-200 px-3.5 py-2.5">
-                      <div className="flex-shrink-0 rounded-lg bg-gray-100 p-1.5">
-                        <Building2 className="h-3.5 w-3.5 text-gray-500" />
-                      </div>
-                      <div>
-                        <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide leading-none mb-0.5">Department</p>
-                        <p className="text-xs font-bold text-gray-700">{form.department.name}</p>
-                      </div>
+                    <div className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-1.5">
+                      <Building2 className="h-3.5 w-3.5 text-slate-500" />
+                      <span className="text-xs text-slate-500">Department:</span>
+                      <span className="text-xs font-semibold text-slate-800">{form.department.name}</span>
                     </div>
                   )}
                 </div>
@@ -797,85 +768,79 @@ export default function ApplicationFormPage() {
             </div>
 
             {/* ── Body ─────────────────────────────────────────────── */}
-            <div className="px-6 py-7 sm:px-8 space-y-7">
+            <div className="px-6 py-6 sm:px-8 space-y-6">
 
-              {/* Internship type highlight */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {isPaid ? (
-                  <div className="rounded-xl border-2 border-green-200 bg-green-50 p-5">
-                    <div className="flex items-center gap-3 mb-3">
-                      <div className="flex-shrink-0 rounded-full bg-green-500 p-1.5 shadow-sm">
-                        <Check className="h-4 w-4 text-white stroke-[3]" />
-                      </div>
-                      <p className="font-bold text-green-800 text-base">Paid Internship</p>
+              {/* Internship type & work environment */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-5">
+                  <div className="flex items-center gap-2.5 mb-3">
+                    <div className={`flex h-6 w-6 items-center justify-center rounded-md ${isPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200/80 text-slate-700'}`}>
+                      <BadgeDollarSign className="h-3.5 w-3.5" />
                     </div>
-                    {stipend ? (
-                      <div className="ml-10">
-                        <p className="text-[11px] font-semibold text-green-500 uppercase tracking-widest mb-0.5">Monthly Stipend</p>
-                        <p className="text-3xl font-black text-green-700 leading-none">
+                    <p className="font-semibold text-slate-900 text-sm">
+                      {isPaid ? 'Paid Internship' : 'Unpaid Internship'}
+                    </p>
+                  </div>
+                  {isPaid ? (
+                    stipend ? (
+                      <div>
+                        <p className="text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">Monthly Stipend</p>
+                        <p className="text-2xl font-bold text-slate-900 leading-none">
                           BDT {Number(stipend).toLocaleString()}
-                          <span className="text-sm font-normal text-green-500 ml-1">/month</span>
+                          <span className="text-xs font-normal text-slate-500 ml-1">/month</span>
                         </p>
                       </div>
                     ) : (
-                      <p className="ml-10 text-sm text-green-600">Compensation details will be shared upon selection.</p>
-                    )}
-                  </div>
-                ) : (
-                  <div className="rounded-xl border-2 border-amber-200 bg-amber-50 p-5">
-                    <div className="flex items-center gap-3 mb-2">
-                      <div className="flex-shrink-0 rounded-full bg-amber-400 p-1.5 shadow-sm">
-                        <Check className="h-4 w-4 text-white stroke-[3]" />
-                      </div>
-                      <p className="font-bold text-amber-800 text-base">Unpaid Internship</p>
-                    </div>
-                    <p className="ml-10 text-sm text-amber-700 leading-relaxed">
-                      No monetary compensation is provided — but you'll gain hands-on experience, real-world skills, mentorship, and the perks listed below.
+                      <p className="text-xs text-slate-600 leading-relaxed">Compensation details will be shared upon selection.</p>
+                    )
+                  ) : (
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      No monetary compensation is provided — you will gain hands-on experience, real-world skills, and mentorship.
                     </p>
-                  </div>
-                )}
+                  )}
+                </div>
 
-                <div className="rounded-xl border-2 border-indigo-200 bg-indigo-50 p-5">
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="flex-shrink-0 rounded-full bg-indigo-500 p-1.5 shadow-sm">
-                      <Briefcase className="h-4 w-4 text-white" />
+                <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-5">
+                  <div className="flex items-center gap-2.5 mb-3.5">
+                    <div className="flex h-6 w-6 items-center justify-center rounded-md bg-slate-200/80 text-slate-700">
+                      <Briefcase className="h-3.5 w-3.5" />
                     </div>
-                    <p className="font-bold text-indigo-800 text-base">Work Environment</p>
+                    <p className="font-semibold text-slate-900 text-sm">Work Environment</p>
                   </div>
-                  <div className="ml-10 space-y-3.5">
+                  <div className="space-y-2.5">
                     {form.job_type && (
-                      <div className="flex items-center gap-2.5">
-                        <Briefcase className="h-3.5 w-3.5 text-indigo-600 flex-shrink-0" />
-                        <div>
-                          <span className="text-[10px] font-bold text-indigo-400 uppercase tracking-wider block leading-none mb-0.5">Internship Type</span>
-                          <span className="text-xs font-bold text-indigo-700">{form.job_type}</span>
+                      <div className="flex items-start gap-2.5">
+                        <Briefcase className="h-3.5 w-3.5 text-slate-400 flex-shrink-0 mt-0.5" />
+                        <div className="text-xs">
+                          <span className="text-slate-500">Type: </span>
+                          <span className="font-medium text-slate-800">{form.job_type}</span>
                         </div>
                       </div>
                     )}
                     {form.job_location && (
-                      <div className="flex items-center gap-2.5">
-                        <MapPin className="h-3.5 w-3.5 text-indigo-600 flex-shrink-0" />
-                        <div>
-                          <span className="text-[10px] font-bold text-indigo-400 uppercase tracking-wider block leading-none mb-0.5">Location</span>
-                          <span className="text-xs font-bold text-indigo-700">{form.job_location}</span>
+                      <div className="flex items-start gap-2.5">
+                        <MapPin className="h-3.5 w-3.5 text-slate-400 flex-shrink-0 mt-0.5" />
+                        <div className="text-xs">
+                          <span className="text-slate-500">Location: </span>
+                          <span className="font-medium text-slate-800">{form.job_location}</span>
                         </div>
                       </div>
                     )}
                     {form.office_timing && (
-                      <div className="flex items-center gap-2.5">
-                        <Clock className="h-3.5 w-3.5 text-indigo-600 flex-shrink-0" />
-                        <div>
-                          <span className="text-[10px] font-bold text-indigo-400 uppercase tracking-wider block leading-none mb-0.5">Office Timing</span>
-                          <span className="text-xs font-bold text-indigo-700">{form.office_timing}</span>
+                      <div className="flex items-start gap-2.5">
+                        <Clock className="h-3.5 w-3.5 text-slate-400 flex-shrink-0 mt-0.5" />
+                        <div className="text-xs">
+                          <span className="text-slate-500">Timing: </span>
+                          <span className="font-medium text-slate-800">{form.office_timing}</span>
                         </div>
                       </div>
                     )}
                     {form.working_days && (
-                      <div className="flex items-center gap-2.5">
-                        <Calendar className="h-3.5 w-3.5 text-indigo-600 flex-shrink-0" />
-                        <div>
-                          <span className="text-[10px] font-bold text-indigo-400 uppercase tracking-wider block leading-none mb-0.5">Working Days</span>
-                          <span className="text-xs font-bold text-indigo-700">{form.working_days}</span>
+                      <div className="flex items-start gap-2.5">
+                        <Calendar className="h-3.5 w-3.5 text-slate-400 flex-shrink-0 mt-0.5" />
+                        <div className="text-xs">
+                          <span className="text-slate-500">Working Days: </span>
+                          <span className="font-medium text-slate-800">{form.working_days}</span>
                         </div>
                       </div>
                     )}
@@ -884,26 +849,22 @@ export default function ApplicationFormPage() {
               </div>
 
               {/* Agreement */}
-              <div className="rounded-xl border border-gray-200 bg-gray-50 p-5">
-                <p className="text-sm text-gray-500 leading-relaxed mb-5">
-                  By clicking <strong className="text-gray-800">Agree & Continue</strong>, you confirm that you have read and understood the internship details above and agree to proceed with your application.
+              <div className="rounded-xl border border-slate-200 bg-white p-5">
+                <p className="text-xs text-slate-500 leading-relaxed mb-4">
+                  By clicking <strong className="text-slate-800 font-semibold">Agree & Continue</strong>, you confirm that you have read and understood the internship details above and agree to proceed with your application.
                 </p>
-                <div className="flex flex-col sm:flex-row gap-3">
+                <div className="flex flex-col sm:flex-row gap-2.5">
                   <button
                     id="agree-and-continue"
                     onClick={() => setShowWelcome(false)}
-                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-bold text-white shadow-lg transition-all hover:gap-3 hover:shadow-xl active:scale-95"
-                    style={{
-                      background: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
-                      boxShadow: '0 4px 18px rgba(99,102,241,0.35)',
-                    }}
+                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 hover:bg-slate-800 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors active:scale-[0.99]"
                   >
                     Agree & Continue
                     <ChevronRight className="h-4 w-4" />
                   </button>
                   <Link
                     to="/"
-                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-6 py-3 text-sm font-semibold text-gray-600 shadow-sm hover:bg-gray-50 hover:text-gray-900 transition-all"
+                    className="sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors"
                   >
                     <ArrowLeft className="h-4 w-4" />
                     Go Back
@@ -918,16 +879,7 @@ export default function ApplicationFormPage() {
   }
 
   return (
-    <div 
-      className="min-h-screen bg-white py-12"
-      style={{
-        backgroundImage: `
-          linear-gradient(rgba(99,102,241,0.04) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(99,102,241,0.04) 1px, transparent 1px)
-        `,
-        backgroundSize: '40px 40px',
-      }}
-    >
+    <div className="min-h-screen bg-slate-50/70 py-12">
       <div className="container mx-auto px-4">
         <div className="max-w-2xl mx-auto">
           <Button variant="ghost" asChild className="mb-6">
