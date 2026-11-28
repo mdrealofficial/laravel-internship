@@ -32,7 +32,8 @@ import {
   Loader2, 
   Share2, 
   QrCode, 
-  Check, 
+  Check,
+  BarChart3, 
   Sparkles,
   Power 
 } from 'lucide-react';
@@ -336,6 +337,12 @@ export default function FormManagement() {
                                 <Users className="h-4 w-4 mr-2" />
                                 View Applications
                               </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() => navigate(`/admin/forms/${form.id}/analytics`)}
+                              >
+                                <BarChart3 className="h-4 w-4 mr-2" />
+                                Visitor Analytics
+                              </DropdownMenuItem>
                               <DropdownMenuItem onClick={() => handleDuplicate(form)}>
                                 <Copy className="h-4 w-4 mr-2" />
                                 Duplicate
@@ -445,6 +452,12 @@ export default function FormManagement() {
                               >
                                 <Users className="h-4 w-4 mr-2" />
                                 View Applications
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() => navigate(`/admin/job-forms/${form.id}/analytics`)}
+                              >
+                                <BarChart3 className="h-4 w-4 mr-2" />
+                                Visitor Analytics
                               </DropdownMenuItem>
                               <DropdownMenuItem onClick={() => handleDuplicate(form)}>
                                 <Copy className="h-4 w-4 mr-2" />

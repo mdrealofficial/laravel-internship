@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthCompatController;
 use App\Http\Controllers\StorageCompatController;
 use App\Http\Controllers\EdgeFunctionCompatController;
 use App\Http\Controllers\SystemUpdateController;
+use App\Http\Controllers\FormAnalyticsController;
 
 // Supabase Compatibility API
 Route::prefix('api/supabase-compat')->group(function () {
@@ -21,6 +22,10 @@ Route::prefix('api/supabase-compat')->group(function () {
     Route::post('functions/{name}', [EdgeFunctionCompatController::class, 'invoke']);
     Route::post('system/update', [SystemUpdateController::class, 'update']);
 });
+
+// Form Visitor Analytics Routes
+Route::post('api/analytics/form-visit', [FormAnalyticsController::class, 'track']);
+Route::get('api/analytics/form-stats', [FormAnalyticsController::class, 'stats']);
 
 // Storage Fallback Route (handles requests if symbolic link is broken or missing)
 Route::get('storage/{bucket}/{path}', [StorageCompatController::class, 'serve'])->where('path', '.*');

@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { supabase } from '@/integrations/supabase/client';
+import axios from 'axios';
 import { ApplicationForm as AppForm, FormField } from '@/types/database';
 import { toast } from 'sonner';
 import { ArrowLeft, CheckCircle, Loader2, BadgeDollarSign, Gift, ChevronRight, ChevronLeft, Check, CalendarDays, Clock, Building2, Briefcase, MapPin, Calendar } from 'lucide-react';
@@ -142,6 +143,15 @@ export default function ApplicationFormPage() {
 
     setForm(formData);
     setFields(fieldsData || []);
+
+    // Track visitor analytics asynchronously
+    axios
+      .post('/api/analytics/form-visit', {
+        form_id: formData.id,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        referrer: document.referrer || '',
+      })
+      .catch(() => {});
 
     if (formData.seo_meta?.save_progress) {
       try {

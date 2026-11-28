@@ -15,6 +15,7 @@ import CertificateManagement from "./pages/admin/CertificateManagement";
 import StaffManagement from "./pages/admin/StaffManagement";
 import FormManagement from "./pages/admin/FormManagement";
 import FormBuilder from "./pages/admin/FormBuilder";
+import FormAnalytics from "./pages/admin/FormAnalytics";
 import ApplicationManagement from "./pages/admin/ApplicationManagement";
 import Reports from "./pages/admin/Reports";
 import Settings from "./pages/admin/Settings";
@@ -66,9 +67,11 @@ const App = () => (
             <Route path="/admin/forms" element={<ProtectedRoute allowedRoles={['admin']}><FormManagement /></ProtectedRoute>} />
             <Route path="/admin/forms/new" element={<ProtectedRoute allowedRoles={['admin']}><FormBuilder /></ProtectedRoute>} />
             <Route path="/admin/forms/:id" element={<ProtectedRoute allowedRoles={['admin']}><FormBuilder /></ProtectedRoute>} />
+            <Route path="/admin/forms/:id/analytics" element={<ProtectedRoute allowedRoles={['admin']}><FormAnalytics /></ProtectedRoute>} />
             <Route path="/admin/job-forms" element={<ProtectedRoute allowedRoles={['admin']}><FormManagement /></ProtectedRoute>} />
             <Route path="/admin/job-forms/new" element={<ProtectedRoute allowedRoles={['admin']}><JobFormBuilder /></ProtectedRoute>} />
             <Route path="/admin/job-forms/:id" element={<ProtectedRoute allowedRoles={['admin']}><JobFormBuilder /></ProtectedRoute>} />
+            <Route path="/admin/job-forms/:id/analytics" element={<ProtectedRoute allowedRoles={['admin']}><FormAnalytics /></ProtectedRoute>} />
             <Route path="/admin/applications" element={<ProtectedRoute allowedRoles={['admin']}><ApplicationManagement /></ProtectedRoute>} />
             <Route path="/admin/job-applications" element={<ProtectedRoute allowedRoles={['admin']}><JobApplicationManagement /></ProtectedRoute>} />
             <Route path="/admin/job-batch-messaging" element={<ProtectedRoute allowedRoles={['admin']}><BatchMessaging /></ProtectedRoute>} />
