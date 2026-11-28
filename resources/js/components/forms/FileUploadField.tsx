@@ -17,6 +17,7 @@ export const FileUploadField: React.FC<FileUploadFieldProps> = ({
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
 
   const rules = (validationRules || {}) as {
     max_size_mb?: number;
@@ -36,20 +37,15 @@ export const FileUploadField: React.FC<FileUploadFieldProps> = ({
       ? allowedExts.map((e) => `.${e}`).join(',')
       : '.pdf,.doc,.docx,.jpg,.jpeg,.png,.webp';
 
-  const handleFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  const processFile = async (file: File) => {
     if (file.size > maxSizeMb * 1024 * 1024) {
       toast.error(`File size cannot exceed ${maxSizeMb}MB`);
-      e.target.value = '';
       return;
     }
 
     const ext = file.name.split('.').pop()?.toLowerCase();
     if (!ext || (allowedExts.length > 0 && !allowedExts.includes(ext))) {
       toast.error(`Unsupported file format. Allowed types: ${fileTypesStr}`);
-      e.target.value = '';
       return;
     }
 
@@ -74,7 +70,36 @@ export const FileUploadField: React.FC<FileUploadFieldProps> = ({
       toast.success('File uploaded');
     } finally {
       setUploading(false);
-      e.target.value = '';
+    }
+  };
+
+  const handleFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    await processFile(file);
+  };
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!uploading) setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+  };
+
+  const handleDrop = async (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+    if (uploading) return;
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      await processFile(file);
     }
   };
 
@@ -94,7 +119,16 @@ export const FileUploadField: React.FC<FileUploadFieldProps> = ({
       />
 
       {value ? (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5 transition-all">
+        <div
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+          className={`rounded-xl border p-3.5 transition-all ${
+            isDragging
+              ? 'border-indigo-400 bg-indigo-50/60 ring-2 ring-indigo-500/20'
+              : 'border-emerald-200 bg-emerald-50/50'
+          }`}
+        >
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               {isImage ? (
@@ -181,15 +215,22 @@ export const FileUploadField: React.FC<FileUploadFieldProps> = ({
           role="button"
           tabIndex={0}
           onClick={() => !uploading && inputRef.current?.click()}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
           onKeyDown={(e) => {
             if ((e.key === 'Enter' || e.key === ' ') && !uploading) {
               e.preventDefault();
               inputRef.current?.click();
             }
           }}
-          className="group cursor-pointer rounded-xl border-2 border-dashed border-input bg-slate-50/40 p-6 text-center transition-all hover:border-indigo-400 hover:bg-indigo-50/20"
+          className={`group cursor-pointer rounded-xl border-2 border-dashed p-6 text-center transition-all ${
+            isDragging
+              ? 'border-indigo-500 bg-indigo-50/60 ring-2 ring-indigo-500/20'
+              : 'border-input bg-slate-50/40 hover:border-indigo-400 hover:bg-indigo-50/20'
+          }`}
         >
-          <div className="flex flex-col items-center justify-center gap-2">
+          <div className="flex flex-col items-center justify-center gap-2 pointer-events-none">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 transition-transform group-hover:scale-105">
               {uploading ? (
                 <Loader2 className="h-5 w-5 animate-spin" />
@@ -199,7 +240,7 @@ export const FileUploadField: React.FC<FileUploadFieldProps> = ({
             </div>
             <div className="space-y-1">
               <p className="text-sm font-medium text-gray-800">
-                {uploading ? 'Uploading file...' : 'Click to choose a file'}
+                {uploading ? 'Uploading file...' : isDragging ? 'Drop file here to upload' : 'Click to upload or drag & drop'}
               </p>
               <p className="text-xs text-muted-foreground">
                 Allowed formats: <span className="font-semibold text-gray-700">{fileTypesStr}</span> (Max: {maxSizeMb}MB)
