@@ -126,6 +126,7 @@ export interface ApplicationForm {
     metaTitle?: string;
     metaDescription?: string;
     metaKeywords?: string;
+    save_progress?: boolean;
     hidden_sections?: {
       description?: boolean;
       responsibilities?: boolean;

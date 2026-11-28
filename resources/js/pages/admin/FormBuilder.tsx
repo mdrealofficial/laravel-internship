@@ -66,6 +66,7 @@ interface SeoMetaConfig {
   metaTitle: string;
   metaDescription: string;
   metaKeywords: string;
+  save_progress?: boolean;
   hidden_sections?: {
     description?: boolean;
     responsibilities?: boolean;
@@ -766,7 +767,21 @@ export default function FormBuilder() {
                         />
                       </div>
 
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-zinc-800">
+                        <div className="space-y-0.5 pr-4">
+                          <Label htmlFor="save-progress" className="text-xs font-semibold">Auto-Save Applicant Progress</Label>
+                          <p className="text-[11px] text-muted-foreground">
+                            Save entered form data locally in the browser so applicants don't lose progress on page refresh.
+                          </p>
+                        </div>
+                        <Switch
+                          id="save-progress"
+                          checked={Boolean(seoMeta.save_progress)}
+                          onCheckedChange={(checked) => setSeoMeta({ ...seoMeta, save_progress: checked })}
+                        />
+                      </div>
+
+                      <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-zinc-800">
                         <Label htmlFor="active" className="text-xs font-semibold">Active Status</Label>
                         <Switch id="active" checked={isActive} onCheckedChange={setIsActive} />
                       </div>

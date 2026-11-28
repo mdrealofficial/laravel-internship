@@ -38,6 +38,7 @@ export default function ApplicationFormPage() {
   const [selectedDepartmentId, setSelectedDepartmentId] = useState<string>('');
   const [allDepartmentSkills, setAllDepartmentSkills] = useState<any[]>([]);
   const [showWelcome, setShowWelcome] = useState(true);
+  const [draftReady, setDraftReady] = useState(false);
 
   // Basic applicant info schema
   const baseSchema = z.object({
@@ -49,10 +50,53 @@ export default function ApplicationFormPage() {
   const {
     register,
     handleSubmit,
+    watch,
+    setValue,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(baseSchema),
   });
+
+  const watchedValues = watch();
+
+  useEffect(() => {
+    if (!form || !draftReady || submitted) return;
+    if (!form.seo_meta?.save_progress) return;
+
+    const hasAnyData =
+      Boolean(watchedValues.applicant_name) ||
+      Boolean(watchedValues.applicant_email) ||
+      Boolean(watchedValues.applicant_phone) ||
+      (form.is_multi_department && Boolean(selectedDepartmentId)) ||
+      Object.keys(fieldValues).length > 0;
+
+    if (hasAnyData) {
+      try {
+        localStorage.setItem(
+          `form_draft_${form.id}`,
+          JSON.stringify({
+            applicant_name: watchedValues.applicant_name || '',
+            applicant_email: watchedValues.applicant_email || '',
+            applicant_phone: watchedValues.applicant_phone || '',
+            selectedDepartmentId,
+            fieldValues,
+            savedAt: new Date().toISOString(),
+          })
+        );
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+  }, [
+    form,
+    draftReady,
+    submitted,
+    watchedValues.applicant_name,
+    watchedValues.applicant_email,
+    watchedValues.applicant_phone,
+    selectedDepartmentId,
+    fieldValues,
+  ]);
 
   useEffect(() => {
     if (slug) {
@@ -94,6 +138,28 @@ export default function ApplicationFormPage() {
 
     setForm(formData);
     setFields(fieldsData || []);
+
+    if (formData.seo_meta?.save_progress) {
+      try {
+        const rawDraft = localStorage.getItem(`form_draft_${formData.id}`);
+        if (rawDraft) {
+          const draft = JSON.parse(rawDraft);
+          if (draft.applicant_name) setValue('applicant_name', draft.applicant_name);
+          if (draft.applicant_email) setValue('applicant_email', draft.applicant_email);
+          if (draft.applicant_phone) setValue('applicant_phone', draft.applicant_phone);
+          if (formData.is_multi_department && draft.selectedDepartmentId) {
+            setSelectedDepartmentId(draft.selectedDepartmentId);
+          }
+          if (draft.fieldValues && typeof draft.fieldValues === 'object') {
+            setFieldValues(draft.fieldValues);
+          }
+          toast.info('Your previous progress has been restored.');
+        }
+      } catch (e) {
+        // Ignore invalid draft JSON
+      }
+    }
+    setDraftReady(true);
     setLoading(false);
   };
 
@@ -277,6 +343,11 @@ export default function ApplicationFormPage() {
         .update({ delivery_status: deliveryStatus })
         .eq('id', application.id);
 
+      try {
+        localStorage.removeItem(`form_draft_${form.id}`);
+      } catch (e) {
+        // Ignore storage errors
+      }
       setSubmitted(true);
     } catch (error) {
       console.error(error);
