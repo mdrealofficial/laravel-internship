@@ -25,6 +25,7 @@ import { format, isPast } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { FormattedText } from '@/components/FormattedText';
 import { CreativeDatePicker } from '@/components/ui/creative-date-picker';
+import { FileUploadField } from '@/components/forms/FileUploadField';
 
 export default function ApplicationFormPage() {
   const { slug } = useParams();
@@ -439,77 +440,14 @@ export default function ApplicationFormPage() {
           </div>
         );
 
-      case 'file': {
-        const rules = (field.validation_rules || {}) as { max_size_mb?: number; allowed_file_types?: string; file_instructions?: string };
-        const maxSizeMb = rules.max_size_mb && rules.max_size_mb > 0 ? rules.max_size_mb : 5;
-        const fileTypesStr = rules.allowed_file_types || 'PDF, DOC, DOCX, JPG, PNG';
-        const fileInstructions = rules.file_instructions;
-
-        // Parse allowed extensions
-        const allowedExts = fileTypesStr
-          .split(',')
-          .map((s) => s.trim().replace(/^\./, '').toLowerCase())
-          .filter(Boolean);
-        const acceptAttr = allowedExts.length > 0 ? allowedExts.map((e) => `.${e}`).join(',') : '.pdf,.doc,.docx,.jpg,.jpeg,.png,.webp';
-
+      case 'file':
         return (
-          <div className="border-2 border-dashed border-input rounded-md p-6 text-center space-y-3">
-            <Input
-              type="file"
-              accept={acceptAttr}
-              onChange={async (e) => {
-                const file = e.target.files?.[0];
-                if (!file) return;
-
-                if (file.size > maxSizeMb * 1024 * 1024) {
-                  toast.error(`File size cannot exceed ${maxSizeMb}MB`);
-                  return;
-                }
-
-                const ext = file.name.split('.').pop()?.toLowerCase();
-                if (!ext || (allowedExts.length > 0 && !allowedExts.includes(ext))) {
-                  toast.error(`Unsupported file format. Allowed types: ${fileTypesStr}`);
-                  return;
-                }
-                
-                const sanitizedName = file.name.replace(/[^a-zA-Z0-9_\-\.]/g, '_');
-                const fileName = `${Date.now()}-${sanitizedName}`;
-                const { data, error } = await supabase.storage
-                  .from('company-assets')
-                  .upload(`applications/${fileName}`, file);
-                
-                if (error) {
-                  toast.error(error.message || 'Failed to upload file');
-                  return;
-                }
-                
-                const { data: { publicUrl } } = supabase.storage
-                  .from('company-assets')
-                  .getPublicUrl(`applications/${fileName}`);
-                
-                handleFieldChange(field.id, publicUrl);
-                toast.success('File uploaded');
-              }}
-              className="cursor-pointer"
-            />
-            
-            <div className="flex flex-col items-center justify-center gap-1 text-xs text-muted-foreground">
-              <span className="font-medium text-gray-600">
-                Allowed formats: <span className="font-semibold text-gray-800">{fileTypesStr}</span> (Max: {maxSizeMb}MB)
-              </span>
-              {fileInstructions && (
-                <span className="text-primary font-medium bg-primary/5 px-2.5 py-1 rounded border border-primary/20 mt-1">
-                  💡 {fileInstructions}
-                </span>
-              )}
-            </div>
-
-            {fieldValues[field.id] && (
-              <p className="text-sm font-medium text-emerald-600 mt-2">File uploaded successfully ✓</p>
-            )}
-          </div>
+          <FileUploadField
+            value={(fieldValues[field.id] as string) || ''}
+            onChange={(url) => handleFieldChange(field.id, url)}
+            validationRules={field.validation_rules}
+          />
         );
-      }
 
       case 'range': {
         const min = Number(options[0]) || 0;
