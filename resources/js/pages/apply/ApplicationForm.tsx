@@ -24,6 +24,7 @@ import { ArrowLeft, CheckCircle, Loader2, BadgeDollarSign, Gift, ChevronRight, C
 import { format, isPast } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { FormattedText } from '@/components/FormattedText';
+import { CreativeDatePicker } from '@/components/ui/creative-date-picker';
 
 export default function ApplicationFormPage() {
   const { slug } = useParams();
@@ -613,6 +614,15 @@ export default function ApplicationFormPage() {
           </div>
         );
       }
+
+      case 'date':
+        return (
+          <CreativeDatePicker
+            value={(fieldValues[field.id] as string) || ''}
+            onChange={(val) => handleFieldChange(field.id, val)}
+            placeholder={field.placeholder || 'Select a date'}
+          />
+        );
 
       default:
         return (

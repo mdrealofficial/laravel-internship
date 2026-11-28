@@ -5,7 +5,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { GripVertical, Trash2, Settings } from 'lucide-react';
+import { GripVertical, Trash2, Settings, Calendar as CalendarIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { FormFieldType } from '@/types/database';
 
@@ -165,6 +165,15 @@ function SortableField({ field, onEdit, onDelete }: SortableFieldProps) {
           </div>
         );
       }
+      case 'date':
+        return (
+          <div className="flex items-center gap-3 rounded-xl border border-input bg-background px-3 py-2 text-sm text-muted-foreground">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+              <CalendarIcon className="h-3.5 w-3.5" />
+            </div>
+            <span>{field.placeholder || 'Select a date'}</span>
+          </div>
+        );
       default:
         return (
           <input
