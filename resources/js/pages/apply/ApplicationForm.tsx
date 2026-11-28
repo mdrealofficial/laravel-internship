@@ -21,7 +21,7 @@ import { supabase } from '@/integrations/supabase/client';
 import axios from 'axios';
 import { ApplicationForm as AppForm, FormField } from '@/types/database';
 import { toast } from 'sonner';
-import { ArrowLeft, CheckCircle, Loader2, BadgeDollarSign, Gift, ChevronRight, ChevronLeft, Check, CalendarDays, Clock, Building2, Briefcase, MapPin, Calendar } from 'lucide-react';
+import { ArrowLeft, CheckCircle, Loader2, BadgeDollarSign, Gift, ChevronRight, ChevronLeft, Check, CalendarDays, Clock, Building2, Briefcase, MapPin, Calendar, Mail } from 'lucide-react';
 import { format, isPast } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { FormattedText } from '@/components/FormattedText';

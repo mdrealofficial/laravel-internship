@@ -21,7 +21,7 @@ import { supabase } from '@/integrations/supabase/client';
 import axios from 'axios';
 import { ApplicationForm as AppForm, FormField } from '@/types/database';
 import { toast } from 'sonner';
-import { ArrowLeft, CheckCircle, Loader2, BadgeDollarSign, Gift, ChevronRight, ChevronLeft, Check, CalendarDays, Clock, Building2, Briefcase, MapPin, Calendar } from 'lucide-react';
+import { ArrowLeft, CheckCircle, Loader2, BadgeDollarSign, Gift, ChevronRight, ChevronLeft, Check, CalendarDays, Clock, Building2, Briefcase, MapPin, Calendar, Mail } from 'lucide-react';
 import { format, isPast } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { FormattedText } from '@/components/FormattedText';
@@ -709,26 +709,41 @@ export default function JobApplicationFormPage() {
 
   if (submitted) {
     return (
-      <div 
-        className="min-h-screen flex items-center justify-center bg-white"
-        style={{
-          backgroundImage: `
-            linear-gradient(rgba(99,102,241,0.04) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(99,102,241,0.04) 1px, transparent 1px)
-          `,
-          backgroundSize: '40px 40px',
-        }}
-      >
-        <Card className="max-w-md">
-          <CardContent className="py-12 text-center">
-            <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
-            <h2 className="text-2xl font-bold mb-2">Application Submitted!</h2>
-            <p className="text-muted-foreground mb-6">
-              Thank you for applying. We will review your job application and get back to you soon.
+      <div className="min-h-screen flex items-center justify-center bg-slate-50/70 px-4 py-12">
+        <Card className="max-w-lg w-full border-slate-200/90 shadow-sm">
+          <CardContent className="py-10 px-6 sm:px-8 text-center">
+            <CheckCircle className="h-14 w-14 text-emerald-500 mx-auto mb-4" />
+            <h2 className="text-2xl font-bold text-slate-900 mb-2">Application Submitted!</h2>
+            <p className="text-sm text-slate-600 mb-6">
+              Thank you for applying. We have received your job application and will review it soon.
             </p>
-            <Button asChild>
-              <Link to="/">View More Opportunities</Link>
-            </Button>
+
+            <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-left mb-6">
+              <div className="flex items-start gap-3">
+                <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700 mt-0.5">
+                  <Mail className="h-4 w-4" />
+                </div>
+                <div className="space-y-1 text-xs leading-relaxed text-amber-900">
+                  <p className="font-semibold text-sm">Check Your Email & Spam Folder</p>
+                  <p>
+                    We&apos;ve sent a confirmation email to your registered address. Please check if our email landed in your{' '}
+                    <strong>Spam / Junk</strong> folder.
+                  </p>
+                  <p>
+                    If it went to spam, please mark it as <strong>&ldquo;Not Spam&rdquo;</strong> so that all future important updates and interview invitations arrive directly in your main inbox.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2.5 justify-center">
+              <Button asChild className="bg-slate-900 hover:bg-slate-800">
+                <Link to="/status">Track Application Status</Link>
+              </Button>
+              <Button asChild variant="outline">
+                <Link to="/">View More Opportunities</Link>
+              </Button>
+            </div>
           </CardContent>
         </Card>
       </div>
