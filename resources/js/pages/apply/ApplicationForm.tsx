@@ -20,7 +20,7 @@ import {
 import { supabase } from '@/integrations/supabase/client';
 import { ApplicationForm as AppForm, FormField } from '@/types/database';
 import { toast } from 'sonner';
-import { ArrowLeft, CheckCircle, Loader2, BadgeDollarSign, Gift, ChevronRight, Check, CalendarDays, Clock, Building2, Briefcase, MapPin, Calendar } from 'lucide-react';
+import { ArrowLeft, CheckCircle, Loader2, BadgeDollarSign, Gift, ChevronRight, ChevronLeft, Check, CalendarDays, Clock, Building2, Briefcase, MapPin, Calendar } from 'lucide-react';
 import { format, isPast } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { FormattedText } from '@/components/FormattedText';
@@ -40,6 +40,7 @@ export default function ApplicationFormPage() {
   const [allDepartmentSkills, setAllDepartmentSkills] = useState<any[]>([]);
   const [showWelcome, setShowWelcome] = useState(true);
   const [draftReady, setDraftReady] = useState(false);
+  const [currentStep, setCurrentStep] = useState<1 | 2>(1);
 
   // Basic applicant info schema
   const baseSchema = z.object({
@@ -53,6 +54,7 @@ export default function ApplicationFormPage() {
     handleSubmit,
     watch,
     setValue,
+    trigger,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(baseSchema),
@@ -1028,118 +1030,201 @@ export default function ApplicationFormPage() {
               )}
             </CardHeader>
             <CardContent>
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-                {/* Basic Info */}
-                <div className="space-y-4 border-b pb-6">
-                  <h3 className="font-semibold">Your Information</h3>
-                  <div className="space-y-2">
-                    <Label htmlFor="applicant_name">
-                      Full Name <span className="text-destructive">*</span>
-                    </Label>
-                    <Input
-                      id="applicant_name"
-                      {...register('applicant_name')}
-                      placeholder="Enter your full name"
-                    />
-                    {errors.applicant_name && (
-                      <p className="text-sm text-destructive">{errors.applicant_name.message as string}</p>
-                    )}
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="applicant_email">
-                      Email <span className="text-destructive">*</span>
-                    </Label>
-                    <Input
-                      id="applicant_email"
-                      type="email"
-                      {...register('applicant_email')}
-                      placeholder="Enter your email"
-                    />
-                    {errors.applicant_email && (
-                      <p className="text-sm text-destructive">{errors.applicant_email.message as string}</p>
-                    )}
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="applicant_phone">
-                      Phone Number <span className="text-destructive">*</span>
-                    </Label>
-                    <Input
-                      id="applicant_phone"
-                      type="tel"
-                      {...register('applicant_phone')}
-                      placeholder="Enter your phone number"
-                    />
-                    {errors.applicant_phone && (
-                      <p className="text-sm text-destructive">{errors.applicant_phone.message as string}</p>
-                    )}
-                  </div>
-                  {form.is_multi_department && (
-                    <div className="space-y-2">
-                      <Label htmlFor="selected_department">
-                        Applying Department <span className="text-destructive">*</span>
-                      </Label>
-                      <Select
-                        value={selectedDepartmentId}
-                        onValueChange={(v) => {
-                          setSelectedDepartmentId(v);
-                          const skillsField = fields.find((f) => f.field_type === 'skills');
-                          if (skillsField) {
-                            handleFieldChange(skillsField.id, []);
-                          }
-                        }}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select a department" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {departments
-                            .filter((d) => form.allowed_departments?.includes(d.id))
-                            .map((dept) => (
-                              <SelectItem key={dept.id} value={dept.id}>
-                                {dept.name}
-                              </SelectItem>
-                            ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  )}
-                </div>
-
-                {/* Dynamic Fields - filter out system fields that are already shown above */}
-                {fields.filter(f => {
+              {(() => {
+                const customFields = fields.filter(f => {
                   const validationRules = f.validation_rules as { isSystemField?: boolean } | null;
                   return !validationRules?.isSystemField;
-                }).length > 0 && (
-                  <div className="space-y-6">
-                    <h3 className="font-semibold">Application Questions</h3>
-                    {fields
-                      .filter(f => {
-                        const validationRules = f.validation_rules as { isSystemField?: boolean } | null;
-                        return !validationRules?.isSystemField;
-                      })
-                      .map((field) => (
-                        <div key={field.id} className="space-y-2">
-                          <Label>
-                            {field.label}
-                            {field.is_required && <span className="text-destructive ml-1">*</span>}
-                          </Label>
-                          {renderField(field)}
-                        </div>
-                      ))}
-                  </div>
-                )}
+                });
+                const hasCustomFields = customFields.length > 0;
 
-                <Button type="submit" className="w-full" disabled={submitting}>
-                  {submitting ? (
-                    <>
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                      Submitting...
-                    </>
-                  ) : (
-                    'Submit Application'
-                  )}
-                </Button>
-              </form>
+                const handleNextStep = async () => {
+                  const isStep1Valid = await trigger(['applicant_name', 'applicant_email', 'applicant_phone']);
+                  if (!isStep1Valid) return;
+
+                  if (form.is_multi_department && !selectedDepartmentId) {
+                    toast.error('Please select the department you are applying for');
+                    return;
+                  }
+
+                  setCurrentStep(2);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                };
+
+                return (
+                  <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+                    {hasCustomFields && (
+                      <div className="flex items-center justify-between gap-2 pb-4 border-b">
+                        <button
+                          type="button"
+                          onClick={() => setCurrentStep(1)}
+                          className="flex items-center gap-2 text-left group"
+                        >
+                          <div
+                            className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold transition-colors ${
+                              currentStep === 1
+                                ? 'bg-indigo-600 text-white shadow-sm'
+                                : 'bg-emerald-100 text-emerald-700'
+                            }`}
+                          >
+                            {currentStep > 1 ? <Check className="h-3.5 w-3.5 stroke-[2.5]" /> : '1'}
+                          </div>
+                          <div>
+                            <p className={`text-xs font-semibold ${currentStep === 1 ? 'text-gray-900' : 'text-muted-foreground'}`}>
+                              Your Information
+                            </p>
+                          </div>
+                        </button>
+
+                        <div className={`h-0.5 flex-1 mx-2 rounded-full transition-colors ${currentStep === 2 ? 'bg-indigo-600' : 'bg-slate-200'}`} />
+
+                        <div className="flex items-center gap-2">
+                          <div
+                            className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold transition-colors ${
+                              currentStep === 2
+                                ? 'bg-indigo-600 text-white shadow-sm'
+                                : 'bg-slate-100 text-slate-500'
+                            }`}
+                          >
+                            2
+                          </div>
+                          <div>
+                            <p className={`text-xs font-semibold ${currentStep === 2 ? 'text-gray-900' : 'text-muted-foreground'}`}>
+                              Application Questions
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Step 1: Basic Info (kept mounted so react-hook-form retains values) */}
+                    <div className={currentStep === 1 || !hasCustomFields ? 'space-y-4' : 'hidden'}>
+                      <h3 className="font-semibold">Your Information</h3>
+                      <div className="space-y-2">
+                        <Label htmlFor="applicant_name">
+                          Full Name <span className="text-destructive">*</span>
+                        </Label>
+                        <Input
+                          id="applicant_name"
+                          {...register('applicant_name')}
+                          placeholder="Enter your full name"
+                        />
+                        {errors.applicant_name && (
+                          <p className="text-sm text-destructive">{errors.applicant_name.message as string}</p>
+                        )}
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="applicant_email">
+                          Email <span className="text-destructive">*</span>
+                        </Label>
+                        <Input
+                          id="applicant_email"
+                          type="email"
+                          {...register('applicant_email')}
+                          placeholder="Enter your email"
+                        />
+                        {errors.applicant_email && (
+                          <p className="text-sm text-destructive">{errors.applicant_email.message as string}</p>
+                        )}
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="applicant_phone">
+                          Phone Number <span className="text-destructive">*</span>
+                        </Label>
+                        <Input
+                          id="applicant_phone"
+                          type="tel"
+                          {...register('applicant_phone')}
+                          placeholder="Enter your phone number"
+                        />
+                        {errors.applicant_phone && (
+                          <p className="text-sm text-destructive">{errors.applicant_phone.message as string}</p>
+                        )}
+                      </div>
+                      {form.is_multi_department && (
+                        <div className="space-y-2">
+                          <Label htmlFor="selected_department">
+                            Applying Department <span className="text-destructive">*</span>
+                          </Label>
+                          <Select
+                            value={selectedDepartmentId}
+                            onValueChange={(v) => {
+                              setSelectedDepartmentId(v);
+                              const skillsField = fields.find((f) => f.field_type === 'skills');
+                              if (skillsField) {
+                                handleFieldChange(skillsField.id, []);
+                              }
+                            }}
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select a department" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {departments
+                                .filter((d) => form.allowed_departments?.includes(d.id))
+                                .map((dept) => (
+                                  <SelectItem key={dept.id} value={dept.id}>
+                                    {dept.name}
+                                  </SelectItem>
+                                ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Step 2: Dynamic Fields */}
+                    {hasCustomFields && currentStep === 2 && (
+                      <div className="space-y-6">
+                        <h3 className="font-semibold">Application Questions</h3>
+                        {customFields.map((field) => (
+                          <div key={field.id} className="space-y-2">
+                            <Label>
+                              {field.label}
+                              {field.is_required && <span className="text-destructive ml-1">*</span>}
+                            </Label>
+                            {renderField(field)}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Navigation / Submit Buttons */}
+                    {hasCustomFields && currentStep === 1 ? (
+                      <Button type="button" className="w-full" onClick={handleNextStep}>
+                        Next: Application Questions
+                        <ChevronRight className="h-4 w-4 ml-2" />
+                      </Button>
+                    ) : (
+                      <div className={hasCustomFields ? 'flex items-center gap-3 pt-2' : ''}>
+                        {hasCustomFields && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => {
+                              setCurrentStep(1);
+                              window.scrollTo({ top: 0, behavior: 'smooth' });
+                            }}
+                            disabled={submitting}
+                          >
+                            <ChevronLeft className="h-4 w-4 mr-1" />
+                            Back
+                          </Button>
+                        )}
+                        <Button type="submit" className="flex-1 w-full" disabled={submitting}>
+                          {submitting ? (
+                            <>
+                              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                              Submitting...
+                            </>
+                          ) : (
+                            'Submit Application'
+                          )}
+                        </Button>
+                      </div>
+                    )}
+                  </form>
+                );
+              })()}
             </CardContent>
           </Card>
         </div>
