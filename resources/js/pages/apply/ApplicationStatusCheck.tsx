@@ -124,50 +124,47 @@ export default function ApplicationStatusCheck() {
   };
 
   return (
-    <div 
-      className="min-h-screen bg-white flex flex-col"
-      style={{
-        backgroundImage: `
-          linear-gradient(rgba(99,102,241,0.04) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(99,102,241,0.04) 1px, transparent 1px)
-        `,
-        backgroundSize: '40px 40px',
-      }}
-    >
+    <div className="min-h-screen bg-slate-50/70 flex flex-col">
       <PublicNavbar />
 
       {/* Main Content Area */}
-      <main className="flex-1 container mx-auto px-4 py-12 max-w-3xl">
-        <div className="text-center mb-10">
-          <h1 className="text-4xl font-extrabold tracking-tight mb-3">Track Application Status</h1>
-          <p className="text-muted-foreground text-lg">
+      <main className="flex-1 container mx-auto px-4 py-10 sm:py-12 max-w-3xl">
+        <div className="text-center mb-8 sm:mb-10">
+          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3">Track Application Status</h1>
+          <p className="text-muted-foreground text-base sm:text-lg">
             Enter your registered email address to see your real-time application updates and history.
           </p>
         </div>
 
         {/* Search Input Box */}
-        <Card className="mb-8 border-primary/10 shadow-lg">
-          <CardHeader>
+        <Card className="mb-8 border-slate-200/90 shadow-sm">
+          <CardHeader className="pb-4">
             <CardTitle className="text-lg">Application Lookup</CardTitle>
-            <CardDescription>We will retrieve all applications associated with this email address.</CardDescription>
+            <CardDescription>We will retrieve all applications associated with your registered email address.</CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleSearch} className="flex gap-3">
-              <div className="relative flex-1">
-                <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                <Input
-                  type="email"
-                  placeholder="e.g. applicant@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="pl-10"
-                  required
-                />
+            <form onSubmit={handleSearch} className="space-y-2.5">
+              <label htmlFor="lookup-email" className="block text-xs font-semibold text-slate-700">
+                Registered Email Address
+              </label>
+              <div className="flex flex-col sm:flex-row gap-3">
+                <div className="relative flex-1">
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="lookup-email"
+                    type="email"
+                    placeholder="Enter your email (e.g. name@example.com)"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="pl-10 h-11 sm:h-10"
+                    required
+                  />
+                </div>
+                <Button type="submit" disabled={loading} className="gap-2 w-full sm:w-auto h-11 sm:h-10">
+                  {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+                  Track Status
+                </Button>
               </div>
-              <Button type="submit" disabled={loading} className="gap-2">
-                {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
-                Track Status
-              </Button>
             </form>
           </CardContent>
         </Card>
