@@ -807,40 +807,44 @@ export default function ApplicationFormPage() {
                     </div>
                     <p className="font-semibold text-slate-900 text-sm">Work Environment</p>
                   </div>
-                  <div className="space-y-2.5">
-                    {form.job_type && (
-                      <div className="flex items-start gap-2.5">
-                        <Briefcase className="h-3.5 w-3.5 text-slate-400 flex-shrink-0 mt-0.5" />
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-2 gap-3">
+                      {form.job_type && (
+                        <div className="flex items-start gap-2">
+                          <Briefcase className="h-3.5 w-3.5 text-slate-400 flex-shrink-0 mt-0.5" />
+                          <div className="text-xs">
+                            <span className="text-[11px] text-slate-500 block leading-none mb-1">Type</span>
+                            <span className="font-medium text-slate-800">{form.job_type}</span>
+                          </div>
+                        </div>
+                      )}
+                      {form.office_timing && (
+                        <div className="flex items-start gap-2">
+                          <Clock className="h-3.5 w-3.5 text-slate-400 flex-shrink-0 mt-0.5" />
+                          <div className="text-xs">
+                            <span className="text-[11px] text-slate-500 block leading-none mb-1">Timing</span>
+                            <span className="font-medium text-slate-800">{form.office_timing}</span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    {form.working_days && (
+                      <div className="flex items-start gap-2">
+                        <Calendar className="h-3.5 w-3.5 text-slate-400 flex-shrink-0 mt-0.5" />
                         <div className="text-xs">
-                          <span className="text-slate-500">Type: </span>
-                          <span className="font-medium text-slate-800">{form.job_type}</span>
+                          <span className="text-[11px] text-slate-500 block leading-none mb-1">Working Days</span>
+                          <span className="font-medium text-slate-800">{form.working_days}</span>
                         </div>
                       </div>
                     )}
                     {form.job_location && (
-                      <div className="flex items-start gap-2.5">
+                      <div className="flex items-start gap-2 pt-1 border-t border-slate-200/70">
                         <MapPin className="h-3.5 w-3.5 text-slate-400 flex-shrink-0 mt-0.5" />
                         <div className="text-xs">
-                          <span className="text-slate-500">Location: </span>
-                          <span className="font-medium text-slate-800">{form.job_location}</span>
-                        </div>
-                      </div>
-                    )}
-                    {form.office_timing && (
-                      <div className="flex items-start gap-2.5">
-                        <Clock className="h-3.5 w-3.5 text-slate-400 flex-shrink-0 mt-0.5" />
-                        <div className="text-xs">
-                          <span className="text-slate-500">Timing: </span>
-                          <span className="font-medium text-slate-800">{form.office_timing}</span>
-                        </div>
-                      </div>
-                    )}
-                    {form.working_days && (
-                      <div className="flex items-start gap-2.5">
-                        <Calendar className="h-3.5 w-3.5 text-slate-400 flex-shrink-0 mt-0.5" />
-                        <div className="text-xs">
-                          <span className="text-slate-500">Working Days: </span>
-                          <span className="font-medium text-slate-800">{form.working_days}</span>
+                          <span className="text-[11px] text-slate-500 block leading-none mb-1">Location</span>
+                          <span className="font-medium text-slate-800 leading-relaxed block">
+                            {form.job_location.replace(/\s*,\s*/g, ', ')}
+                          </span>
                         </div>
                       </div>
                     )}
