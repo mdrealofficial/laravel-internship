@@ -1,6 +1,6 @@
 {
   "node_modules/canvg/lib/index.es.js": {
-    "file": "assets/index.es-CSIHGlAX.js",
+    "file": "assets/index.es-DfSjPUVU.js",
     "name": "index.es",
     "src": "node_modules/canvg/lib/index.es.js",
     "isDynamicEntry": true,
@@ -55,7 +55,7 @@
     "src": "resources/js/assets/patterns/robotics-icons.png"
   },
   "resources/js/main.tsx": {
-    "file": "assets/main-BsKsmsMs.js",
+    "file": "assets/main--OmnDQ-s.js",
     "name": "main",
     "src": "resources/js/main.tsx",
     "isEntry": true,
