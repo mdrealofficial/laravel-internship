@@ -139,7 +139,7 @@ export default function FormAnalytics() {
       const res = await axios.get<FormStatsResponse>('/api/analytics/form-stats', { params });
       setStats(res.data);
     } catch (err: any) {
-      toast.error(err?.response?.data?.error || 'Failed to load form analytics');
+      toast.error(err?.response?.data?.error || err?.response?.data?.message || 'Failed to load form analytics');
     } finally {
       setLoading(false);
     }

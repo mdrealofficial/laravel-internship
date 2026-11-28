@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->validateCsrfTokens(except: [
             'api/supabase-compat/*',
+            'api/analytics/*',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
