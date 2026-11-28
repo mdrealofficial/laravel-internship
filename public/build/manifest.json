@@ -1,6 +1,6 @@
 {
   "node_modules/canvg/lib/index.es.js": {
-    "file": "assets/index.es-voTe6C3H.js",
+    "file": "assets/index.es-gsI1BucV.js",
     "name": "index.es",
     "src": "node_modules/canvg/lib/index.es.js",
     "isDynamicEntry": true,
@@ -55,7 +55,7 @@
     "src": "resources/js/assets/patterns/robotics-icons.png"
   },
   "resources/js/main.tsx": {
-    "file": "assets/main-BveFJtHR.js",
+    "file": "assets/main-BuhXhptM.js",
     "name": "main",
     "src": "resources/js/main.tsx",
     "isEntry": true,
@@ -64,7 +64,7 @@
       "node_modules/canvg/lib/index.es.js"
     ],
     "css": [
-      "assets/main-ClgH9O7W.css"
+      "assets/main-DEM5TpVo.css"
     ],
     "assets": [
       "assets/circuit-pattern-yzZGUSCN.png",

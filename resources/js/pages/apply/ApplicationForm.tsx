@@ -703,32 +703,32 @@ export default function ApplicationFormPage() {
                   </div>
                 </div>
               )}
-              {form.description && (
+              {form.description && !form.seo_meta?.hidden_sections?.description && (
                 <FormattedText text={form.description} className="text-sm text-gray-500 leading-relaxed space-y-2 mt-3" />
               )}
 
-              {form.responsibilities && (
+              {form.responsibilities && !form.seo_meta?.hidden_sections?.responsibilities && (
                 <div className="mt-6 border-t border-slate-100 pt-6">
                   <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-3">Responsibilities</h3>
                   <FormattedText text={form.responsibilities} className="text-sm text-gray-600 space-y-2" />
                 </div>
               )}
 
-              {form.requirements && (
+              {form.requirements && !form.seo_meta?.hidden_sections?.requirements && (
                 <div className="mt-6 border-t border-slate-100 pt-6">
                   <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-3">Requirements</h3>
                   <FormattedText text={form.requirements} className="text-sm text-gray-600 space-y-2" />
                 </div>
               )}
 
-              {form.preferred_skills && (
+              {form.preferred_skills && !form.seo_meta?.hidden_sections?.preferred_skills && (
                 <div className="mt-6 border-t border-slate-100 pt-6">
                   <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-3">Preferred Skills</h3>
                   <FormattedText text={form.preferred_skills} className="text-sm text-gray-600 space-y-2" />
                 </div>
               )}
 
-              {form.benefits && (
+              {form.benefits && !form.seo_meta?.hidden_sections?.benefits && (
                 <div className="mt-6 border-t border-slate-100 pt-6">
                   <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-3">Benefits</h3>
                   <FormattedText text={form.benefits} className="text-sm text-gray-600 space-y-2" />
@@ -935,7 +935,7 @@ export default function ApplicationFormPage() {
                   </div>
                 </div>
               )}
-              {form.description && (
+              {form.description && !form.seo_meta?.hidden_sections?.description && (
                 <div className="text-sm text-muted-foreground mt-2">
                   <FormattedText text={form.description} />
                 </div>

@@ -31,11 +31,11 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Save, ArrowLeft, Eye, Plus, Trash2, Sparkles, Copy, Check, QrCode, AlertCircle, Info, Share2, Bold, Italic, Heading, List, Edit2, Loader2 } from 'lucide-react';
+import { Save, ArrowLeft, Eye, Plus, Trash2, Sparkles, Copy, Check, QrCode, AlertCircle, Info, Share2, Loader2 } from 'lucide-react';
 import { Department, FormFieldType } from '@/types/database';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { FormattedText } from '@/components/FormattedText';
+import { RichTextEditor } from '@/components/forms/RichTextEditor';
 import {
   Dialog,
   DialogContent,
@@ -66,6 +66,13 @@ interface SeoMetaConfig {
   metaTitle: string;
   metaDescription: string;
   metaKeywords: string;
+  hidden_sections?: {
+    description?: boolean;
+    responsibilities?: boolean;
+    requirements?: boolean;
+    preferred_skills?: boolean;
+    benefits?: boolean;
+  };
 }
 
 export default function FormBuilder() {
@@ -84,7 +91,6 @@ export default function FormBuilder() {
   const [jobLocation, setJobLocation] = useState('');
   const [officeTiming, setOfficeTiming] = useState('');
   const [workingDays, setWorkingDays] = useState('');
-  const [activeTabs, setActiveTabs] = useState<Record<string, 'write' | 'preview'>>({});
   const [departmentId, setDepartmentId] = useState<string>('');
   const [isActive, setIsActive] = useState(true);
   const [isMultiDepartment, setIsMultiDepartment] = useState(false);
@@ -410,28 +416,14 @@ export default function FormBuilder() {
     }
   };
 
-  const insertFormatting = (editorId: string, prefix: string, suffix: string = '') => {
-    const textarea = document.getElementById(editorId) as HTMLTextAreaElement;
-    if (!textarea) return;
-
-    const start = textarea.selectionStart;
-    const end = textarea.selectionEnd;
-    const text = textarea.value;
-    const selected = text.substring(start, end);
-    const replacement = prefix + selected + suffix;
-
-    const newValue = text.substring(0, start) + replacement + text.substring(end);
-    
-    if (editorId === 'description') setFormDescription(newValue);
-    else if (editorId === 'responsibilities') setFormResponsibilities(newValue);
-    else if (editorId === 'requirements') setFormRequirements(newValue);
-    else if (editorId === 'preferred_skills') setFormPreferredSkills(newValue);
-    else if (editorId === 'benefits') setFormBenefits(newValue);
-
-    setTimeout(() => {
-      textarea.focus();
-      textarea.setSelectionRange(start + prefix.length, start + prefix.length + selected.length);
-    }, 0);
+  const toggleHiddenSection = (sectionKey: 'description' | 'responsibilities' | 'requirements' | 'preferred_skills' | 'benefits', hidden: boolean) => {
+    setSeoMeta(prev => ({
+      ...prev,
+      hidden_sections: {
+        ...(prev.hidden_sections || {}),
+        [sectionKey]: hidden,
+      },
+    }));
   };
 
   const renderFormattedTextArea = (
@@ -440,122 +432,41 @@ export default function FormBuilder() {
     value: string,
     onChange: (val: string) => void,
     placeholder: string,
-    rows: number = 4
+    _rows: number = 4
   ) => {
-    const isPreview = activeTabs[id] === 'preview';
+    const sectionKey = id as 'description' | 'responsibilities' | 'requirements' | 'preferred_skills' | 'benefits';
+    const isHidden = Boolean(seoMeta.hidden_sections?.[sectionKey]);
 
     return (
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <Label htmlFor={id} className="text-xs font-semibold text-slate-700 dark:text-zinc-300">{label}</Label>
-          <div className="flex items-center gap-1.5">
-            {id === 'description' && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  if (!geminiApiKey) {
-                    toast.error('Please configure your Gemini API Key in Settings page first.');
-                  } else {
-                    setAiDialogOpen(true);
-                  }
-                }}
-                className="h-6 text-[10px] text-primary hover:text-primary/80 flex items-center gap-1 px-1.5 hover:bg-primary/5"
-              >
-                <Sparkles className="h-3.5 w-3.5" />
-                AI Write
-              </Button>
-            )}
-            <div className="flex rounded-md border border-input p-0.5 bg-muted/40 shadow-sm">
-              <Button
-                type="button"
-                variant={!isPreview ? 'secondary' : 'ghost'}
-                size="sm"
-                onClick={() => setActiveTabs(prev => ({ ...prev, [id]: 'write' }))}
-                className="h-5 px-2 text-[10px] rounded-sm flex items-center gap-1 font-medium transition-all"
-              >
-                <Edit2 className="h-2.5 w-2.5" />
-                Write
-              </Button>
-              <Button
-                type="button"
-                variant={isPreview ? 'secondary' : 'ghost'}
-                size="sm"
-                onClick={() => setActiveTabs(prev => ({ ...prev, [id]: 'preview' }))}
-                className="h-5 px-2 text-[10px] rounded-sm flex items-center gap-1 font-medium transition-all"
-              >
-                <Eye className="h-2.5 w-2.5" />
-                Preview
-              </Button>
-            </div>
-          </div>
-        </div>
-
-        {!isPreview ? (
-          <div className="rounded-md border border-input bg-background shadow-sm overflow-hidden focus-within:ring-1 focus-within:ring-ring">
-            {/* Formatting Toolbar */}
-            <div className="flex items-center gap-1 bg-muted/20 p-1.5 border-b border-input">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="h-7 w-7 p-0 text-slate-600 dark:text-zinc-400 hover:bg-slate-200 dark:hover:bg-zinc-800 rounded-md flex items-center justify-center transition-all"
-                onClick={() => insertFormatting(id, '**', '**')}
-                title="Bold (**text**)"
-              >
-                <Bold className="h-3.5 w-3.5" />
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="h-7 w-7 p-0 text-slate-600 dark:text-zinc-400 hover:bg-slate-200 dark:hover:bg-zinc-800 rounded-md flex items-center justify-center transition-all"
-                onClick={() => insertFormatting(id, '*', '*')}
-                title="Italic (*text*)"
-              >
-                <Italic className="h-3.5 w-3.5" />
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="h-7 w-7 p-0 text-slate-600 dark:text-zinc-400 hover:bg-slate-200 dark:hover:bg-zinc-800 rounded-md flex items-center justify-center transition-all"
-                onClick={() => insertFormatting(id, '### ')}
-                title="Heading (###)"
-              >
-                <Heading className="h-3.5 w-3.5" />
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="h-7 w-7 p-0 text-slate-600 dark:text-zinc-400 hover:bg-slate-200 dark:hover:bg-zinc-800 rounded-md flex items-center justify-center transition-all"
-                onClick={() => insertFormatting(id, '- ')}
-                title="Bullet List (-)"
-              >
-                <List className="h-3.5 w-3.5" />
-              </Button>
-            </div>
-            <Textarea
-              id={id}
-              value={value}
-              onChange={(e) => onChange(e.target.value)}
-              placeholder={placeholder}
-              rows={rows}
-              className="text-xs rounded-t-none border-0 focus-visible:ring-0 shadow-none focus-visible:ring-offset-0 focus:outline-none focus:ring-0 min-h-[100px]"
-            />
-          </div>
-        ) : (
-          <div className="text-xs p-4 border border-input rounded-md bg-slate-50/50 dark:bg-zinc-950/50 min-h-[143px] max-h-[300px] overflow-y-auto shadow-inner">
-            {value ? (
-              <FormattedText text={value} />
-            ) : (
-              <span className="text-muted-foreground italic">Nothing to preview. Type something first!</span>
-            )}
-          </div>
-        )}
-      </div>
+      <RichTextEditor
+        id={id}
+        label={label}
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        isHidden={isHidden}
+        onToggleHidden={(hidden) => toggleHiddenSection(sectionKey, hidden)}
+        extraHeaderAction={
+          id === 'description' ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                if (!geminiApiKey) {
+                  toast.error('Please configure your Gemini API Key in Settings page first.');
+                } else {
+                  setAiDialogOpen(true);
+                }
+              }}
+              className="h-6 text-[10px] text-primary hover:text-primary/80 flex items-center gap-1 px-1.5 hover:bg-primary/5"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              AI Write
+            </Button>
+          ) : undefined
+        }
+      />
     );
   };
 

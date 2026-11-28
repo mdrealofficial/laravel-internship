@@ -122,6 +122,18 @@ export interface ApplicationForm {
   salary_range?: string | null;
   facilities?: string[] | null;
   seeking_positions?: string[] | null;
+  seo_meta?: {
+    metaTitle?: string;
+    metaDescription?: string;
+    metaKeywords?: string;
+    hidden_sections?: {
+      description?: boolean;
+      responsibilities?: boolean;
+      requirements?: boolean;
+      preferred_skills?: boolean;
+      benefits?: boolean;
+    };
+  } | null;
   is_active: boolean;
   deadline: string | null;
   start_date?: string | null;
