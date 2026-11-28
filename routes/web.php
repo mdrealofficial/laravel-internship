@@ -31,6 +31,34 @@ Route::get('api/mail-track/open/{id}', [EdgeFunctionCompatController::class, 'tr
 Route::get('api/mail-track/click/{id}', [EdgeFunctionCompatController::class, 'trackClick']);
 Route::get('api/mail-track/webview/{id}', [EdgeFunctionCompatController::class, 'webview']);
 
+// Dynamic favicon.ico (serves uploaded favicon from site_settings instead of static Lovable icon)
+Route::get('/favicon.ico', function () {
+    $faviconUrl = \Illuminate\Support\Facades\DB::table('site_settings')
+        ->where('setting_key', 'favicon_url')
+        ->value('setting_value');
+
+    if ($faviconUrl && preg_match('#/storage-asset/([^/]+)/(.+)$#', $faviconUrl, $matches)) {
+        $fullPath = "{$matches[1]}/{$matches[2]}";
+        if (\Illuminate\Support\Facades\Storage::disk('public')->exists($fullPath)) {
+            $filePath = \Illuminate\Support\Facades\Storage::disk('public')->path($fullPath);
+            $mimeType = \Illuminate\Support\Facades\Storage::disk('public')->mimeType($fullPath) ?: 'image/png';
+            return response()->file($filePath, [
+                'Content-Type' => $mimeType,
+                'Cache-Control' => 'public, max-age=3600',
+            ]);
+        }
+    }
+
+    if ($faviconUrl && filter_var($faviconUrl, FILTER_VALIDATE_URL)) {
+        return redirect($faviconUrl);
+    }
+
+    return response()->file(public_path('favicon.svg'), [
+        'Content-Type' => 'image/svg+xml',
+        'Cache-Control' => 'public, max-age=3600',
+    ]);
+});
+
 // Wildcard SPA route
 Route::get('/{any?}', function () {
     return view('app');
