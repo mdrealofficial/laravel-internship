@@ -468,7 +468,7 @@ export default function JobFormBuilder() {
         seo_meta: seoMeta,
       };
 
-      if (isEditing) {
+      if (isEditing && id) {
         const { error } = await supabase
           .from('application_forms')
           .update(payload)
@@ -476,7 +476,54 @@ export default function JobFormBuilder() {
 
         if (error) throw error;
 
-        await supabase.from('form_fields').delete().eq('form_id', id);
+        // Fetch existing field IDs so we update in-place and preserve applicant responses (avoiding ON DELETE CASCADE)
+        const { data: existingRows } = await supabase
+          .from('form_fields')
+          .select('id')
+          .eq('form_id', id);
+        const existingIds = new Set<string>((existingRows || []).map((r: { id: string }) => r.id));
+
+        const keptIds = new Set<string>();
+        const fieldsToInsert: Array<Record<string, unknown>> = [];
+
+        for (let index = 0; index < fields.length; index++) {
+          const f = fields[index];
+          const fieldPayload = {
+            form_id: id,
+            field_type: f.type,
+            label: f.label,
+            placeholder: f.placeholder || null,
+            is_required: f.isRequired,
+            options: f.options.length > 0 ? f.options : null,
+            display_order: index,
+            validation_rules: f.validationRules || null,
+          };
+
+          if (existingIds.has(f.id)) {
+            keptIds.add(f.id);
+            const { error: updateErr } = await supabase
+              .from('form_fields')
+              .update(fieldPayload)
+              .eq('id', f.id);
+            if (updateErr) throw updateErr;
+          } else {
+            fieldsToInsert.push(fieldPayload);
+          }
+        }
+
+        const idsToDelete = Array.from(existingIds).filter((oldId) => !keptIds.has(oldId));
+        if (idsToDelete.length > 0) {
+          const { error: deleteErr } = await supabase
+            .from('form_fields')
+            .delete()
+            .in('id', idsToDelete);
+          if (deleteErr) throw deleteErr;
+        }
+
+        if (fieldsToInsert.length > 0) {
+          const { error: fieldsError } = await supabase.from('form_fields').insert(fieldsToInsert);
+          if (fieldsError) throw fieldsError;
+        }
       } else {
         const { data: newForm, error } = await supabase
           .from('application_forms')
@@ -486,22 +533,22 @@ export default function JobFormBuilder() {
 
         if (error) throw error;
         formId = newForm.id;
-      }
 
-      if (fields.length > 0 && formId) {
-        const fieldsToInsert = fields.map((f, index) => ({
-          form_id: formId,
-          field_type: f.type,
-          label: f.label,
-          placeholder: f.placeholder || null,
-          is_required: f.isRequired,
-          options: f.options.length > 0 ? f.options : null,
-          display_order: index,
-          validation_rules: f.validationRules || null,
-        }));
+        if (fields.length > 0 && formId) {
+          const fieldsToInsert = fields.map((f, index) => ({
+            form_id: formId,
+            field_type: f.type,
+            label: f.label,
+            placeholder: f.placeholder || null,
+            is_required: f.isRequired,
+            options: f.options.length > 0 ? f.options : null,
+            display_order: index,
+            validation_rules: f.validationRules || null,
+          }));
 
-        const { error: fieldsError } = await supabase.from('form_fields').insert(fieldsToInsert);
-        if (fieldsError) throw fieldsError;
+          const { error: fieldsError } = await supabase.from('form_fields').insert(fieldsToInsert);
+          if (fieldsError) throw fieldsError;
+        }
       }
 
       toast.success(isEditing ? 'Job form updated successfully' : 'Job form created successfully');
