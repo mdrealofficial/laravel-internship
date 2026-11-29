@@ -22,6 +22,7 @@ Route::prefix('api/supabase-compat')->group(function () {
     Route::post('storage/upload', [StorageCompatController::class, 'upload']);
     Route::post('functions/{name}', [EdgeFunctionCompatController::class, 'invoke']);
     Route::post('system/update', [SystemUpdateController::class, 'update']);
+    Route::post('system/maintenance', [SystemUpdateController::class, 'maintenance']);
 });
 
 // Form Visitor Analytics Routes

@@ -197,6 +197,63 @@ class SystemUpdateController extends Controller
     }
 
     /**
+     * Run safe system maintenance commands (migrate, cache clear, route clear) from Admin UI.
+     */
+    public function maintenance(Request $request)
+    {
+        $user = Auth::user();
+        if (!$user) {
+            return response()->json(['success' => false, 'error' => 'Unauthorized.'], 401);
+        }
+
+        $isAdmin = $user->roles()->where('role', 'admin')->exists();
+        if (!$isAdmin) {
+            return response()->json(['success' => false, 'error' => 'Forbidden.'], 403);
+        }
+
+        $action = $request->input('action');
+
+        try {
+            $outputs = [];
+
+            if ($action === 'migrate') {
+                Artisan::call('migrate', ['--force' => true]);
+                $outputs[] = trim(Artisan::output());
+                $message = 'Database migrations completed.';
+            } elseif ($action === 'cache_clear') {
+                Artisan::call('optimize:clear');
+                $outputs[] = trim(Artisan::output());
+                $message = 'Application & config cache cleared.';
+            } elseif ($action === 'route_clear') {
+                Artisan::call('route:clear');
+                $outputs[] = trim(Artisan::output());
+                $message = 'Route cache cleared.';
+            } elseif ($action === 'all') {
+                Artisan::call('migrate', ['--force' => true]);
+                $outputs[] = trim(Artisan::output());
+                Artisan::call('route:clear');
+                $outputs[] = trim(Artisan::output());
+                Artisan::call('optimize:clear');
+                $outputs[] = trim(Artisan::output());
+                $message = 'Migrations run and all caches cleared.';
+            } else {
+                return response()->json(['success' => false, 'error' => 'Invalid maintenance action.'], 422);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => $message,
+                'output' => implode("\n", array_filter($outputs)),
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'error' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
      * Recursively delete a directory and its contents.
      */
     private function recursiveDelete($dir)

@@ -1,8 +1,17 @@
 import React, { useEffect, useState } from 'react';
+import axios from 'axios';
+import { toast } from 'sonner';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { supabase } from '@/integrations/supabase/client';
 import { useNavigate } from 'react-router-dom';
 import { 
@@ -20,7 +29,13 @@ import {
   Briefcase, 
   UserPlus, 
   Star,
-  ClipboardCheck
+  ClipboardCheck,
+  Database,
+  RefreshCw,
+  Route,
+  Wrench,
+  Loader2,
+  CheckCircle2
 } from 'lucide-react';
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 
@@ -47,6 +62,25 @@ interface DepartmentData {
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
+  const [maintenanceLoading, setMaintenanceLoading] = useState<string | null>(null);
+
+  const handleMaintenance = async (action: 'migrate' | 'cache_clear' | 'route_clear' | 'all') => {
+    setMaintenanceLoading(action);
+    try {
+      const { data } = await axios.post('/api/supabase-compat/system/maintenance', { action });
+      if (data?.success) {
+        toast.success(data.message || 'Maintenance action completed successfully.');
+      } else {
+        toast.error(data?.error || 'Maintenance action failed.');
+      }
+    } catch (err: any) {
+      const msg = err?.response?.data?.error || err?.message || 'Failed to run maintenance action.';
+      toast.error(msg);
+    } finally {
+      setMaintenanceLoading(null);
+    }
+  };
+
   const [stats, setStats] = useState<DashboardStats>({
     totalInterns: 0,
     activeInterns: 0,
@@ -284,7 +318,38 @@ const AdminDashboard = () => {
             <h1 className="text-3xl font-bold text-slate-800 dark:text-slate-100">Admin Dashboard</h1>
             <p className="text-muted-foreground mt-1">Overview of your internship program and recruitment pipeline</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" className="border-slate-200" disabled={maintenanceLoading !== null}>
+                  {maintenanceLoading ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <Wrench className="mr-2 h-4 w-4" />
+                  )}
+                  System Tools
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuItem onClick={() => handleMaintenance('migrate')} disabled={maintenanceLoading !== null}>
+                  <Database className="mr-2 h-4 w-4 text-indigo-600" />
+                  <span>Run Migrations</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleMaintenance('cache_clear')} disabled={maintenanceLoading !== null}>
+                  <RefreshCw className="mr-2 h-4 w-4 text-amber-600" />
+                  <span>Clear Cache</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleMaintenance('route_clear')} disabled={maintenanceLoading !== null}>
+                  <Route className="mr-2 h-4 w-4 text-emerald-600" />
+                  <span>Clear Route Cache</span>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => handleMaintenance('all')} disabled={maintenanceLoading !== null} className="font-medium">
+                  <CheckCircle2 className="mr-2 h-4 w-4 text-primary" />
+                  <span>Run All (Migrate & Clear)</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <Button variant="outline" className="border-slate-200" onClick={() => navigate('/admin/job-forms')}>
               <Plus className="mr-2 h-4 w-4" /> Add Job Opening
             </Button>
