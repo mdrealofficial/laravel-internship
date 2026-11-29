@@ -7,6 +7,7 @@ use App\Http\Controllers\StorageCompatController;
 use App\Http\Controllers\EdgeFunctionCompatController;
 use App\Http\Controllers\SystemUpdateController;
 use App\Http\Controllers\FormAnalyticsController;
+use App\Http\Controllers\ApplicationUpdateController;
 
 // Supabase Compatibility API
 Route::prefix('api/supabase-compat')->group(function () {
@@ -26,6 +27,11 @@ Route::prefix('api/supabase-compat')->group(function () {
 // Form Visitor Analytics Routes
 Route::post('api/analytics/form-visit', [FormAnalyticsController::class, 'track']);
 Route::get('api/analytics/form-stats', [FormAnalyticsController::class, 'stats']);
+
+// Application Update (Missing Fields Recovery) Routes
+Route::post('api/application-update/send-links', [ApplicationUpdateController::class, 'sendLinks']);
+Route::get('api/application-update/load', [ApplicationUpdateController::class, 'load']);
+Route::post('api/application-update/submit', [ApplicationUpdateController::class, 'submit']);
 
 // Storage Fallback Route (handles requests if symbolic link is broken or missing)
 Route::get('storage/{bucket}/{path}', [StorageCompatController::class, 'serve'])->where('path', '.*');

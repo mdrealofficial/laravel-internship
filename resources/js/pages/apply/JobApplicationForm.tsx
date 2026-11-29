@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -30,6 +30,8 @@ import { FileUploadField } from '@/components/forms/FileUploadField';
 
 export default function JobApplicationFormPage() {
   const { slug } = useParams();
+  const [searchParams] = useSearchParams();
+  const updateToken = searchParams.get('update');
   const navigate = useNavigate();
   const [form, setForm] = useState<AppForm | null>(null);
   const [fields, setFields] = useState<FormField[]>([]);
@@ -43,6 +45,8 @@ export default function JobApplicationFormPage() {
   const [showWelcome, setShowWelcome] = useState(true);
   const [draftReady, setDraftReady] = useState(false);
   const [currentStep, setCurrentStep] = useState<1 | 2>(1);
+  const [isUpdateMode, setIsUpdateMode] = useState(false);
+  const [updateApplicantName, setUpdateApplicantName] = useState('');
 
   const baseSchema = z.object({
     applicant_name: z.string().min(2, 'Name is required'),
@@ -153,7 +157,43 @@ export default function JobApplicationFormPage() {
       })
       .catch(() => {});
 
-    if (formData.seo_meta?.save_progress) {
+    if (updateToken) {
+      try {
+        const res = await axios.get('/api/application-update/load', { params: { token: updateToken } });
+        const appData = res.data?.application;
+        const savedResponses = res.data?.responses || {};
+        if (appData && appData.form_id === formData.id) {
+          setValue('applicant_name', appData.applicant_name || '');
+          setValue('applicant_email', appData.applicant_email || '');
+          setValue('applicant_phone', appData.applicant_phone || '');
+          if (appData.department_id) {
+            setSelectedDepartmentId(appData.department_id);
+          }
+
+          const restored: Record<string, string | string[]> = {};
+          (fieldsData || []).forEach((f: FormField) => {
+            const raw = savedResponses[f.id];
+            if (raw !== undefined && raw !== null && raw !== '') {
+              if (f.field_type === 'checkbox' || f.field_type === 'skills') {
+                restored[f.id] = String(raw).split(',').map((s) => s.trim()).filter(Boolean);
+              } else {
+                restored[f.id] = String(raw);
+              }
+            }
+          });
+
+          setFieldValues(restored);
+          setIsUpdateMode(true);
+          setUpdateApplicantName(appData.applicant_name || '');
+          setShowWelcome(false);
+          setCurrentStep(2);
+        } else {
+          toast.error('Invalid update link for this form.');
+        }
+      } catch (e) {
+        toast.error('Invalid or expired update link.');
+      }
+    } else if (formData.seo_meta?.save_progress) {
       try {
         const rawDraft = localStorage.getItem(`form_draft_${formData.id}`);
         if (rawDraft) {
@@ -337,6 +377,34 @@ export default function JobApplicationFormPage() {
             initialStatus = rules.failStatus || 'rejected';
           }
         }
+      }
+
+      if (isUpdateMode && updateToken) {
+        const updateResponses = fields.map((field) => {
+          let val = Array.isArray(fieldValues[field.id])
+            ? (fieldValues[field.id] as string[]).join(', ')
+            : fieldValues[field.id] || null;
+
+          if (field.field_type === 'range' && val === null) {
+            val = field.options?.[0] || '0';
+          }
+
+          return {
+            field_id: field.id,
+            response_value: val,
+            file_url: field.field_type === 'file' ? val : null,
+          };
+        });
+
+        await axios.post('/api/application-update/submit', {
+          token: updateToken,
+          department_id: selectedDepartmentId || null,
+          skill_score: skillScore,
+          responses: updateResponses,
+        });
+
+        setSubmitted(true);
+        return;
       }
 
       const { data: application, error: appError } = await supabase
@@ -713,9 +781,13 @@ export default function JobApplicationFormPage() {
         <Card className="max-w-lg w-full border-slate-200/90 shadow-sm">
           <CardContent className="py-10 px-6 sm:px-8 text-center">
             <CheckCircle className="h-14 w-14 text-emerald-500 mx-auto mb-4" />
-            <h2 className="text-2xl font-bold text-slate-900 mb-2">Application Submitted!</h2>
+            <h2 className="text-2xl font-bold text-slate-900 mb-2">
+              {isUpdateMode ? 'Application Updated!' : 'Application Submitted!'}
+            </h2>
             <p className="text-sm text-slate-600 mb-6">
-              Thank you for applying. We have received your job application and will review it soon.
+              {isUpdateMode
+                ? 'Thank you! Your missing application details have been saved successfully.'
+                : 'Thank you for applying. We have received your job application and will review it soon.'}
             </p>
 
             <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-left mb-6">
@@ -1137,12 +1209,29 @@ export default function JobApplicationFormPage() {
 
                     {hasCustomFields && currentStep === 2 && (
                       <div className="space-y-6">
+                        {isUpdateMode && (
+                          <div className="rounded-xl border border-indigo-200 bg-indigo-50/60 p-4 text-xs text-indigo-950 space-y-1">
+                            <p className="font-semibold text-sm text-indigo-900">
+                              Updating Application for {updateApplicantName}
+                            </p>
+                            <p className="text-indigo-800/90 leading-relaxed">
+                              Your previously uploaded files and saved answers are already pre-filled below. Please complete any missing fields and click <strong>Update Application</strong>.
+                            </p>
+                          </div>
+                        )}
                         <h3 className="font-semibold">Application Questions</h3>
                         {customFields.map((field) => (
                           <div key={field.id} className="space-y-2">
-                            <Label>
-                              {field.label}
-                              {field.is_required && <span className="text-destructive ml-1">*</span>}
+                            <Label className="flex items-center gap-1.5">
+                              <span>
+                                {field.label}
+                                {field.is_required && <span className="text-destructive ml-1">*</span>}
+                              </span>
+                              {isUpdateMode && (!fieldValues[field.id] || (Array.isArray(fieldValues[field.id]) && (fieldValues[field.id] as string[]).length === 0)) && (
+                                <Badge variant="outline" className="text-[10px] border-amber-300 bg-amber-50 text-amber-800 px-1.5 py-0">
+                                  Missing
+                                </Badge>
+                              )}
                             </Label>
                             {renderField(field)}
                           </div>
@@ -1175,10 +1264,10 @@ export default function JobApplicationFormPage() {
                           {submitting ? (
                             <>
                               <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                              Submitting...
+                              {isUpdateMode ? 'Updating...' : 'Submitting...'}
                             </>
                           ) : (
-                            'Submit Application'
+                            isUpdateMode ? 'Update Application' : 'Submit Application'
                           )}
                         </Button>
                       </div>

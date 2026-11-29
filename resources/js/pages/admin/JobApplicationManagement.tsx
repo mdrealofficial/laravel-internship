@@ -39,7 +39,8 @@ import {
 import { Checkbox } from '@/components/ui/checkbox';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Search, MoreHorizontal, Eye, Download, Trash2, LayoutGrid, List, Calendar, Sparkles, Clock, Video, MapPin, PhoneCall, Link2, Brain, CheckCircle2, ChevronRight, Loader2 } from 'lucide-react';
+import { Search, MoreHorizontal, Eye, Download, Trash2, LayoutGrid, List, Calendar, Sparkles, Clock, Video, MapPin, PhoneCall, Link2, Brain, CheckCircle2, ChevronRight, Loader2, Send } from 'lucide-react';
+import { SendUpdateLinkDialog } from '@/components/admin/SendUpdateLinkDialog';
 import { Application, ApplicationForm, ApplicationStatus, FormField, Department } from '@/types/database';
 import { format } from 'date-fns';
 import { getAssetUrl } from '@/lib/utils';
@@ -80,6 +81,9 @@ export default function JobApplicationManagement() {
   const [adminNotes, setAdminNotes] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<'single' | 'bulk' | null>(null);
   const [singleDeleteId, setSingleDeleteId] = useState<string | null>(null);
+  const [updateLinkIds, setUpdateLinkIds] = useState<string[]>([]);
+  const [updateLinkLabel, setUpdateLinkLabel] = useState<string>('');
+  const [updateLinkDialogOpen, setUpdateLinkDialogOpen] = useState(false);
 
   const batchNames = Array.from(
     new Set(
@@ -679,6 +683,19 @@ export default function JobApplicationManagement() {
               </SelectContent>
             </Select>
             <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setUpdateLinkIds(selectedApplications);
+                setUpdateLinkLabel(`${selectedApplications.length} selected applicant${selectedApplications.length === 1 ? '' : 's'}`);
+                setUpdateLinkDialogOpen(true);
+              }}
+              className="flex items-center gap-2"
+            >
+              <Send className="h-4 w-4" />
+              Send Update Link
+            </Button>
+            <Button
               variant="destructive"
               size="sm"
               onClick={confirmDeleteBulk}
@@ -948,9 +965,24 @@ export default function JobApplicationManagement() {
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <h3 className="font-semibold">Applicant Info</h3>
-                    <Badge variant={statusColors[detailApplication.status]}>
-                      {detailApplication.status}
-                    </Badge>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-7 text-xs gap-1.5"
+                        onClick={() => {
+                          setUpdateLinkIds([detailApplication.id]);
+                          setUpdateLinkLabel(detailApplication.applicant_name);
+                          setUpdateLinkDialogOpen(true);
+                        }}
+                      >
+                        <Send className="h-3 w-3" />
+                        Send Update Link
+                      </Button>
+                      <Badge variant={statusColors[detailApplication.status]}>
+                        {detailApplication.status}
+                      </Badge>
+                    </div>
                   </div>
                   <div className="grid grid-cols-2 gap-4 text-sm">
                     <div>
@@ -1292,6 +1324,14 @@ export default function JobApplicationManagement() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <SendUpdateLinkDialog
+        open={updateLinkDialogOpen}
+        onOpenChange={setUpdateLinkDialogOpen}
+        applicationIds={updateLinkIds}
+        recipientLabel={updateLinkLabel}
+        onSuccess={() => setSelectedApplications([])}
+      />
     </DashboardLayout>
   );
 }
