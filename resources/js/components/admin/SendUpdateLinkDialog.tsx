@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Loader2, Send, Mail, MessageSquare } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
 import {
   Dialog,
   DialogContent,
@@ -50,6 +51,31 @@ export const SendUpdateLinkDialog: React.FC<SendUpdateLinkDialogProps> = ({
   const [emailBody, setEmailBody] = useState(DEFAULT_EMAIL_BODY);
   const [smsBody, setSmsBody] = useState(DEFAULT_SMS_BODY);
   const [sending, setSending] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const loadTemplates = async () => {
+      const { data } = await supabase
+        .from('notification_templates')
+        .select('*')
+        .eq('template_key', 'application_update_request');
+
+      if (data && data.length > 0) {
+        const emailTpl = data.find((t: any) => t.template_type === 'email');
+        const smsTpl = data.find((t: any) => t.template_type === 'sms');
+        if (emailTpl) {
+          if (emailTpl.subject) setSubject(emailTpl.subject);
+          if (emailTpl.body_template) setEmailBody(emailTpl.body_template);
+          setSendEmail(Boolean(emailTpl.is_enabled));
+        }
+        if (smsTpl) {
+          if (smsTpl.body_template) setSmsBody(smsTpl.body_template);
+          setSendSms(Boolean(smsTpl.is_enabled));
+        }
+      }
+    };
+    loadTemplates();
+  }, [open]);
 
   const handleSend = async () => {
     if (!sendEmail && !sendSms) {
