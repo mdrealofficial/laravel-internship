@@ -41,6 +41,7 @@ export default function ApplicationFormPage() {
   const [fieldValues, setFieldValues] = useState<Record<string, string | string[]>>({});
   const [departments, setDepartments] = useState<{ id: string; name: string }[]>([]);
   const [selectedDepartmentId, setSelectedDepartmentId] = useState<string>('');
+  const [introPreviewDeptId, setIntroPreviewDeptId] = useState<string>('');
   const [allDepartmentSkills, setAllDepartmentSkills] = useState<any[]>([]);
   const [showWelcome, setShowWelcome] = useState(true);
   const [draftReady, setDraftReady] = useState(false);
@@ -804,29 +805,33 @@ export default function ApplicationFormPage() {
                   </div>
                 </div>
               )}
-              {form.description && !form.seo_meta?.hidden_sections?.description && (
-                <FormattedText text={form.description} className="text-sm text-slate-600 leading-relaxed space-y-2 mt-3" />
-              )}
+              {!form.is_multi_department && (
+                <>
+                  {form.description && !form.seo_meta?.hidden_sections?.description && (
+                    <FormattedText text={form.description} className="text-sm text-slate-600 leading-relaxed space-y-2 mt-3" />
+                  )}
 
-              {form.responsibilities && !form.seo_meta?.hidden_sections?.responsibilities && (
-                <div className="mt-6 border-t border-slate-100 pt-6">
-                  <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-3">Responsibilities</h3>
-                  <FormattedText text={form.responsibilities} className="text-sm text-gray-600 space-y-2" />
-                </div>
-              )}
+                  {form.responsibilities && !form.seo_meta?.hidden_sections?.responsibilities && (
+                    <div className="mt-6 border-t border-slate-100 pt-6">
+                      <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-3">Responsibilities</h3>
+                      <FormattedText text={form.responsibilities} className="text-sm text-gray-600 space-y-2" />
+                    </div>
+                  )}
 
-              {form.requirements && !form.seo_meta?.hidden_sections?.requirements && (
-                <div className="mt-6 border-t border-slate-100 pt-6">
-                  <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-3">Requirements</h3>
-                  <FormattedText text={form.requirements} className="text-sm text-gray-600 space-y-2" />
-                </div>
-              )}
+                  {form.requirements && !form.seo_meta?.hidden_sections?.requirements && (
+                    <div className="mt-6 border-t border-slate-100 pt-6">
+                      <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-3">Requirements</h3>
+                      <FormattedText text={form.requirements} className="text-sm text-gray-600 space-y-2" />
+                    </div>
+                  )}
 
-              {form.preferred_skills && !form.seo_meta?.hidden_sections?.preferred_skills && (
-                <div className="mt-6 border-t border-slate-100 pt-6">
-                  <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-3">Preferred Skills</h3>
-                  <FormattedText text={form.preferred_skills} className="text-sm text-gray-600 space-y-2" />
-                </div>
+                  {form.preferred_skills && !form.seo_meta?.hidden_sections?.preferred_skills && (
+                    <div className="mt-6 border-t border-slate-100 pt-6">
+                      <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-3">Preferred Skills</h3>
+                      <FormattedText text={form.preferred_skills} className="text-sm text-gray-600 space-y-2" />
+                    </div>
+                  )}
+                </>
               )}
 
               {form.benefits && !form.seo_meta?.hidden_sections?.benefits && (
@@ -862,6 +867,101 @@ export default function ApplicationFormPage() {
                   )}
                 </div>
               )}
+
+              {/* ── Department-wise details (Multi-Department) ──────── */}
+              {form.is_multi_department && (() => {
+                const availableDepts = form.allowed_departments?.length
+                  ? departments.filter(d => form.allowed_departments!.includes(d.id))
+                  : departments;
+                if (availableDepts.length === 0) return null;
+
+                const activeDeptId = (introPreviewDeptId && availableDepts.some(d => d.id === introPreviewDeptId))
+                  ? introPreviewDeptId
+                  : (selectedDepartmentId && availableDepts.some(d => d.id === selectedDepartmentId))
+                    ? selectedDepartmentId
+                    : availableDepts[0].id;
+
+                const deptDetail = form.seo_meta?.department_details?.[activeDeptId];
+                const deptDesc = (deptDetail?.description?.trim() || form.description) && !form.seo_meta?.hidden_sections?.description
+                  ? (deptDetail?.description?.trim() || form.description)
+                  : null;
+                const deptResp = (deptDetail?.responsibilities?.trim() || form.responsibilities) && !form.seo_meta?.hidden_sections?.responsibilities
+                  ? (deptDetail?.responsibilities?.trim() || form.responsibilities)
+                  : null;
+                const deptReq = (deptDetail?.requirements?.trim() || form.requirements) && !form.seo_meta?.hidden_sections?.requirements
+                  ? (deptDetail?.requirements?.trim() || form.requirements)
+                  : null;
+                const deptSkills = (deptDetail?.preferred_skills?.trim() || form.preferred_skills) && !form.seo_meta?.hidden_sections?.preferred_skills
+                  ? (deptDetail?.preferred_skills?.trim() || form.preferred_skills)
+                  : null;
+
+                return (
+                  <div className="mt-6 pt-5 border-t border-slate-100 space-y-4">
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <Building2 className="h-4 w-4 text-slate-600" />
+                        <h3 className="text-sm font-bold text-slate-900">Department Details</h3>
+                      </div>
+                      <p className="text-xs text-slate-500">
+                        Select a department to view its description, responsibilities, requirements, and preferred skills.
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      {availableDepts.map((dept) => {
+                        const isSelected = activeDeptId === dept.id;
+                        return (
+                          <button
+                            key={dept.id}
+                            type="button"
+                            onClick={() => {
+                              setIntroPreviewDeptId(dept.id);
+                              setSelectedDepartmentId(dept.id);
+                            }}
+                            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium border transition-all ${
+                              isSelected
+                                ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                            }`}
+                          >
+                            {dept.name}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 sm:p-5 space-y-5">
+                      {deptDesc && (
+                        <div>
+                          <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2">Description</h4>
+                          <FormattedText text={deptDesc} className="text-sm text-slate-600 leading-relaxed space-y-2" />
+                        </div>
+                      )}
+                      {deptResp && (
+                        <div className={deptDesc ? 'pt-4 border-t border-slate-200/70' : ''}>
+                          <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2">Responsibilities</h4>
+                          <FormattedText text={deptResp} className="text-sm text-slate-600 space-y-2" />
+                        </div>
+                      )}
+                      {deptReq && (
+                        <div className={(deptDesc || deptResp) ? 'pt-4 border-t border-slate-200/70' : ''}>
+                          <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2">Requirements</h4>
+                          <FormattedText text={deptReq} className="text-sm text-slate-600 space-y-2" />
+                        </div>
+                      )}
+                      {deptSkills && (
+                        <div className={(deptDesc || deptResp || deptReq) ? 'pt-4 border-t border-slate-200/70' : ''}>
+                          <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2">Preferred Skills</h4>
+                          <FormattedText text={deptSkills} className="text-sm text-slate-600 space-y-2" />
+                        </div>
+                      )}
+                      {!deptDesc && !deptResp && !deptReq && !deptSkills && (
+                        <p className="text-xs text-slate-500 italic">No additional details have been added for this department yet.</p>
+                      )}
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
 
             {/* ── Body ─────────────────────────────────────────────── */}

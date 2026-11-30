@@ -134,6 +134,12 @@ export interface ApplicationForm {
       preferred_skills?: boolean;
       benefits?: boolean;
     };
+    department_details?: Record<string, {
+      description?: string;
+      responsibilities?: string;
+      requirements?: string;
+      preferred_skills?: string;
+    }>;
   } | null;
   is_active: boolean;
   deadline: string | null;

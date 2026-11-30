@@ -74,6 +74,12 @@ interface SeoMetaConfig {
     preferred_skills?: boolean;
     benefits?: boolean;
   };
+  department_details?: Record<string, {
+    description?: string;
+    responsibilities?: string;
+    requirements?: string;
+    preferred_skills?: string;
+  }>;
 }
 
 export default function FormBuilder() {
@@ -96,6 +102,7 @@ export default function FormBuilder() {
   const [isActive, setIsActive] = useState(true);
   const [isMultiDepartment, setIsMultiDepartment] = useState(false);
   const [allowedDepartments, setAllowedDepartments] = useState<string[]>([]);
+  const [activeDetailDeptId, setActiveDetailDeptId] = useState<string>('');
   const [batchName, setBatchName] = useState('');
   const [deadline, setDeadline] = useState('');
   const [startDate, setStartDate] = useState('');
@@ -463,6 +470,23 @@ export default function FormBuilder() {
     }
   };
 
+  const updateDepartmentDetail = (
+    deptId: string,
+    field: 'description' | 'responsibilities' | 'requirements' | 'preferred_skills',
+    value: string
+  ) => {
+    setSeoMeta(prev => ({
+      ...prev,
+      department_details: {
+        ...(prev.department_details || {}),
+        [deptId]: {
+          ...(prev.department_details?.[deptId] || {}),
+          [field]: value,
+        },
+      },
+    }));
+  };
+
   const toggleHiddenSection = (sectionKey: 'description' | 'responsibilities' | 'requirements' | 'preferred_skills' | 'benefits', hidden: boolean) => {
     setSeoMeta(prev => ({
       ...prev,
@@ -753,6 +777,95 @@ export default function FormBuilder() {
                               );
                             })}
                           </div>
+
+                          {allowedDepartments.length > 0 && (() => {
+                            const selectedDepts = departments.filter(d => allowedDepartments.includes(d.id));
+                            const currentDeptId = allowedDepartments.includes(activeDetailDeptId)
+                              ? activeDetailDeptId
+                              : selectedDepts[0]?.id || '';
+                            const currentDetails = (currentDeptId && seoMeta.department_details?.[currentDeptId]) || {};
+
+                            return (
+                              <div className="mt-3 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/40 p-3 space-y-3">
+                                <div>
+                                  <Label className="text-xs font-semibold">Department-Wise Details</Label>
+                                  <p className="text-[11px] text-muted-foreground mt-0.5">
+                                    Configure Description, Responsibilities, Requirements, and Preferred Skills for each department. Blank fields fall back to the main form details.
+                                  </p>
+                                </div>
+                                <div className="flex flex-wrap gap-1.5">
+                                  {selectedDepts.map((dept) => {
+                                    const dDetails = seoMeta.department_details?.[dept.id];
+                                    const hasData = Boolean(
+                                      dDetails?.description?.trim() ||
+                                      dDetails?.responsibilities?.trim() ||
+                                      dDetails?.requirements?.trim() ||
+                                      dDetails?.preferred_skills?.trim()
+                                    );
+                                    const isActiveTab = currentDeptId === dept.id;
+                                    return (
+                                      <button
+                                        key={dept.id}
+                                        type="button"
+                                        onClick={() => setActiveDetailDeptId(dept.id)}
+                                        className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-medium border transition-colors ${
+                                          isActiveTab
+                                            ? 'bg-primary text-primary-foreground border-primary'
+                                            : 'bg-background text-foreground border-slate-200 dark:border-zinc-700 hover:bg-slate-100 dark:hover:bg-zinc-800'
+                                        }`}
+                                      >
+                                        <span>{dept.name}</span>
+                                        {hasData && (
+                                          <span className={`h-1.5 w-1.5 rounded-full ${isActiveTab ? 'bg-primary-foreground' : 'bg-emerald-500'}`} />
+                                        )}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+
+                                {currentDeptId && (
+                                  <div className="space-y-3 pt-1">
+                                    <div className="space-y-1">
+                                      <Label className="text-[11px] font-semibold">Description</Label>
+                                      <Textarea
+                                        value={currentDetails.description || ''}
+                                        onChange={(e) => updateDepartmentDetail(currentDeptId, 'description', e.target.value)}
+                                        placeholder="Department-specific description (supports **bold**, *italic*, ### Heading, - Bullet)"
+                                        className="min-h-[70px] text-xs bg-background"
+                                      />
+                                    </div>
+                                    <div className="space-y-1">
+                                      <Label className="text-[11px] font-semibold">Responsibilities</Label>
+                                      <Textarea
+                                        value={currentDetails.responsibilities || ''}
+                                        onChange={(e) => updateDepartmentDetail(currentDeptId, 'responsibilities', e.target.value)}
+                                        placeholder="Department-specific responsibilities..."
+                                        className="min-h-[70px] text-xs bg-background"
+                                      />
+                                    </div>
+                                    <div className="space-y-1">
+                                      <Label className="text-[11px] font-semibold">Requirements</Label>
+                                      <Textarea
+                                        value={currentDetails.requirements || ''}
+                                        onChange={(e) => updateDepartmentDetail(currentDeptId, 'requirements', e.target.value)}
+                                        placeholder="Department-specific requirements..."
+                                        className="min-h-[70px] text-xs bg-background"
+                                      />
+                                    </div>
+                                    <div className="space-y-1">
+                                      <Label className="text-[11px] font-semibold">Preferred Skills</Label>
+                                      <Textarea
+                                        value={currentDetails.preferred_skills || ''}
+                                        onChange={(e) => updateDepartmentDetail(currentDeptId, 'preferred_skills', e.target.value)}
+                                        placeholder="Department-specific preferred skills..."
+                                        className="min-h-[70px] text-xs bg-background"
+                                      />
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })()}
                         </div>
                       )}
 
