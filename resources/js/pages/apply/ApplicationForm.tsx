@@ -842,7 +842,7 @@ export default function ApplicationFormPage() {
                   {startDate && (
                     <div className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-1.5">
                       <CalendarDays className="h-3.5 w-3.5 text-slate-500" />
-                      <span className="text-xs text-slate-500">Starts:</span>
+                      <span className="text-xs text-slate-500">Joining Date:</span>
                       <span className="text-xs font-semibold text-slate-800">{format(new Date(startDate), 'MMM d, yyyy')}</span>
                     </div>
                   )}
