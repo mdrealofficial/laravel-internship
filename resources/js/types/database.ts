@@ -139,6 +139,7 @@ export interface ApplicationForm {
       responsibilities?: string;
       requirements?: string;
       preferred_skills?: string;
+      benefits?: string;
     }>;
   } | null;
   is_active: boolean;

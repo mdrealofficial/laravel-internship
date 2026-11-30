@@ -79,6 +79,7 @@ interface SeoMetaConfig {
     responsibilities?: string;
     requirements?: string;
     preferred_skills?: string;
+    benefits?: string;
   }>;
 }
 
@@ -472,7 +473,7 @@ export default function FormBuilder() {
 
   const updateDepartmentDetail = (
     deptId: string,
-    field: 'description' | 'responsibilities' | 'requirements' | 'preferred_skills',
+    field: 'description' | 'responsibilities' | 'requirements' | 'preferred_skills' | 'benefits',
     value: string
   ) => {
     setSeoMeta(prev => ({
@@ -790,7 +791,7 @@ export default function FormBuilder() {
                                 <div>
                                   <Label className="text-xs font-semibold">Department-Wise Details</Label>
                                   <p className="text-[11px] text-muted-foreground mt-0.5">
-                                    Configure Description, Responsibilities, Requirements, and Preferred Skills for each department. Blank fields fall back to the main form details.
+                                    Configure Description, Responsibilities, Requirements, Preferred Skills, and Benefits for each department. Blank fields fall back to the main form details.
                                   </p>
                                 </div>
                                 <div className="flex flex-wrap gap-1.5">
@@ -800,7 +801,8 @@ export default function FormBuilder() {
                                       dDetails?.description?.trim() ||
                                       dDetails?.responsibilities?.trim() ||
                                       dDetails?.requirements?.trim() ||
-                                      dDetails?.preferred_skills?.trim()
+                                      dDetails?.preferred_skills?.trim() ||
+                                      dDetails?.benefits?.trim()
                                     );
                                     const isActiveTab = currentDeptId === dept.id;
                                     return (
@@ -858,6 +860,15 @@ export default function FormBuilder() {
                                         value={currentDetails.preferred_skills || ''}
                                         onChange={(e) => updateDepartmentDetail(currentDeptId, 'preferred_skills', e.target.value)}
                                         placeholder="Department-specific preferred skills..."
+                                        className="min-h-[70px] text-xs bg-background"
+                                      />
+                                    </div>
+                                    <div className="space-y-1">
+                                      <Label className="text-[11px] font-semibold">Benefits</Label>
+                                      <Textarea
+                                        value={currentDetails.benefits || ''}
+                                        onChange={(e) => updateDepartmentDetail(currentDeptId, 'benefits', e.target.value)}
+                                        placeholder="Department-specific benefits..."
                                         className="min-h-[70px] text-xs bg-background"
                                       />
                                     </div>

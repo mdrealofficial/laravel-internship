@@ -831,14 +831,14 @@ export default function ApplicationFormPage() {
                       <FormattedText text={form.preferred_skills} className="text-sm text-gray-600 space-y-2" />
                     </div>
                   )}
-                </>
-              )}
 
-              {form.benefits && !form.seo_meta?.hidden_sections?.benefits && (
-                <div className="mt-6 border-t border-slate-100 pt-6">
-                  <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-3">Benefits</h3>
-                  <FormattedText text={form.benefits} className="text-sm text-gray-600 space-y-2" />
-                </div>
+                  {form.benefits && !form.seo_meta?.hidden_sections?.benefits && (
+                    <div className="mt-6 border-t border-slate-100 pt-6">
+                      <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-3">Benefits</h3>
+                      <FormattedText text={form.benefits} className="text-sm text-gray-600 space-y-2" />
+                    </div>
+                  )}
+                </>
               )}
 
               {/* ── Key info pills ──────────────────────────────────── */}
@@ -894,6 +894,9 @@ export default function ApplicationFormPage() {
                 const deptSkills = (deptDetail?.preferred_skills?.trim() || form.preferred_skills) && !form.seo_meta?.hidden_sections?.preferred_skills
                   ? (deptDetail?.preferred_skills?.trim() || form.preferred_skills)
                   : null;
+                const deptBenefits = (deptDetail?.benefits?.trim() || form.benefits) && !form.seo_meta?.hidden_sections?.benefits
+                  ? (deptDetail?.benefits?.trim() || form.benefits)
+                  : null;
 
                 return (
                   <div className="mt-6 pt-5 border-t border-slate-100 space-y-4">
@@ -903,7 +906,7 @@ export default function ApplicationFormPage() {
                         <h3 className="text-sm font-bold text-slate-900">Department Details</h3>
                       </div>
                       <p className="text-xs text-slate-500">
-                        Select a department to view its description, responsibilities, requirements, and preferred skills.
+                        Select a department to view its description, responsibilities, requirements, preferred skills, and benefits.
                       </p>
                     </div>
 
@@ -955,7 +958,13 @@ export default function ApplicationFormPage() {
                           <FormattedText text={deptSkills} className="text-sm text-slate-600 space-y-2" />
                         </div>
                       )}
-                      {!deptDesc && !deptResp && !deptReq && !deptSkills && (
+                      {deptBenefits && (
+                        <div className={(deptDesc || deptResp || deptReq || deptSkills) ? 'pt-4 border-t border-slate-200/70' : ''}>
+                          <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2">Benefits</h4>
+                          <FormattedText text={deptBenefits} className="text-sm text-slate-600 space-y-2" />
+                        </div>
+                      )}
+                      {!deptDesc && !deptResp && !deptReq && !deptSkills && !deptBenefits && (
                         <p className="text-xs text-slate-500 italic">No additional details have been added for this department yet.</p>
                       )}
                     </div>
