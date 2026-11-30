@@ -826,52 +826,47 @@ export default function FormBuilder() {
                                 </div>
 
                                 {currentDeptId && (
-                                  <div className="space-y-3 pt-1">
-                                    <div className="space-y-1">
-                                      <Label className="text-[11px] font-semibold">Description</Label>
-                                      <Textarea
-                                        value={currentDetails.description || ''}
-                                        onChange={(e) => updateDepartmentDetail(currentDeptId, 'description', e.target.value)}
-                                        placeholder="Department-specific description (supports **bold**, *italic*, ### Heading, - Bullet)"
-                                        className="min-h-[70px] text-xs bg-background"
-                                      />
-                                    </div>
-                                    <div className="space-y-1">
-                                      <Label className="text-[11px] font-semibold">Responsibilities</Label>
-                                      <Textarea
-                                        value={currentDetails.responsibilities || ''}
-                                        onChange={(e) => updateDepartmentDetail(currentDeptId, 'responsibilities', e.target.value)}
-                                        placeholder="Department-specific responsibilities..."
-                                        className="min-h-[70px] text-xs bg-background"
-                                      />
-                                    </div>
-                                    <div className="space-y-1">
-                                      <Label className="text-[11px] font-semibold">Requirements</Label>
-                                      <Textarea
-                                        value={currentDetails.requirements || ''}
-                                        onChange={(e) => updateDepartmentDetail(currentDeptId, 'requirements', e.target.value)}
-                                        placeholder="Department-specific requirements..."
-                                        className="min-h-[70px] text-xs bg-background"
-                                      />
-                                    </div>
-                                    <div className="space-y-1">
-                                      <Label className="text-[11px] font-semibold">Preferred Skills</Label>
-                                      <Textarea
-                                        value={currentDetails.preferred_skills || ''}
-                                        onChange={(e) => updateDepartmentDetail(currentDeptId, 'preferred_skills', e.target.value)}
-                                        placeholder="Department-specific preferred skills..."
-                                        className="min-h-[70px] text-xs bg-background"
-                                      />
-                                    </div>
-                                    <div className="space-y-1">
-                                      <Label className="text-[11px] font-semibold">Benefits</Label>
-                                      <Textarea
-                                        value={currentDetails.benefits || ''}
-                                        onChange={(e) => updateDepartmentDetail(currentDeptId, 'benefits', e.target.value)}
-                                        placeholder="Department-specific benefits..."
-                                        className="min-h-[70px] text-xs bg-background"
-                                      />
-                                    </div>
+                                  <div className="space-y-4 pt-1">
+                                    <RichTextEditor
+                                      key={`${currentDeptId}-description`}
+                                      id={`dept-${currentDeptId}-description`}
+                                      label="Description"
+                                      value={currentDetails.description || ''}
+                                      onChange={(val) => updateDepartmentDetail(currentDeptId, 'description', val)}
+                                      placeholder="Department-specific description. Supports bold (**text**), italic (*text*), headings (### Heading), and bullet points (- Item)."
+                                    />
+                                    <RichTextEditor
+                                      key={`${currentDeptId}-responsibilities`}
+                                      id={`dept-${currentDeptId}-responsibilities`}
+                                      label="Responsibilities"
+                                      value={currentDetails.responsibilities || ''}
+                                      onChange={(val) => updateDepartmentDetail(currentDeptId, 'responsibilities', val)}
+                                      placeholder="Department-specific responsibilities. Supports bold, italic, and lists."
+                                    />
+                                    <RichTextEditor
+                                      key={`${currentDeptId}-requirements`}
+                                      id={`dept-${currentDeptId}-requirements`}
+                                      label="Requirements"
+                                      value={currentDetails.requirements || ''}
+                                      onChange={(val) => updateDepartmentDetail(currentDeptId, 'requirements', val)}
+                                      placeholder="Department-specific requirements. Supports bold, italic, and lists."
+                                    />
+                                    <RichTextEditor
+                                      key={`${currentDeptId}-preferred_skills`}
+                                      id={`dept-${currentDeptId}-preferred_skills`}
+                                      label="Preferred Skills"
+                                      value={currentDetails.preferred_skills || ''}
+                                      onChange={(val) => updateDepartmentDetail(currentDeptId, 'preferred_skills', val)}
+                                      placeholder="Department-specific preferred skills. Supports bold, italic, and lists."
+                                    />
+                                    <RichTextEditor
+                                      key={`${currentDeptId}-benefits`}
+                                      id={`dept-${currentDeptId}-benefits`}
+                                      label="Benefits"
+                                      value={currentDetails.benefits || ''}
+                                      onChange={(val) => updateDepartmentDetail(currentDeptId, 'benefits', val)}
+                                      placeholder="Department-specific benefits. Supports bold, italic, and lists."
+                                    />
                                   </div>
                                 )}
                               </div>
