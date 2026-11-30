@@ -849,7 +849,7 @@ export default function ApplicationFormPage() {
                   {form.deadline && (
                     <div className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-1.5">
                       <Clock className="h-3.5 w-3.5 text-slate-500" />
-                      <span className="text-xs text-slate-500">Deadline:</span>
+                      <span className="text-xs text-slate-500">Application Deadline:</span>
                       <span className="text-xs font-semibold text-slate-800">{format(new Date(form.deadline), 'MMM d, yyyy')}</span>
                     </div>
                   )}
