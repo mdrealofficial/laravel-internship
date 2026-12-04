@@ -10,6 +10,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Slider } from '@/components/ui/slider';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { 
@@ -195,9 +202,19 @@ export const NotificationTemplateManager: React.FC = () => {
         const btnBg = props.bgColor || '#2563eb';
         const btnText = props.textColor || '#ffffff';
         const borderRadius = props.borderRadius || '6px';
+        const sizeMap: Record<string, { pad: string; font: string }> = {
+          sm: { pad: '8px 16px', font: '13px' },
+          md: { pad: '10px 20px', font: '14px' },
+          lg: { pad: '14px 28px', font: '15px' },
+        };
+        const sizePreset = sizeMap[props.size || 'sm'] || sizeMap.sm;
+        const btnPadding = props.btnPadding || sizePreset.pad;
+        const btnFontSize = props.btnFontSize || sizePreset.font;
+        const isFullWidth = Boolean(props.fullWidth);
+        const containerBg = props.containerBgColor || 'transparent';
         html += `
-          <div style="padding: ${padding}; text-align: ${align}; background-color: ${bgColor};">
-            <a href="${url}" style="display: inline-block; padding: 12px 24px; background-color: ${btnBg}; color: ${btnText}; text-decoration: none; font-weight: 600; font-size: 14px; border-radius: ${borderRadius};" target="_blank">${label}</a>
+          <div style="padding: ${padding}; text-align: ${align}; background-color: ${containerBg};">
+            <a href="${url}" style="display: ${isFullWidth ? 'block' : 'inline-block'}; ${isFullWidth ? 'width: 100%; box-sizing: border-box; text-align: center;' : ''} padding: ${btnPadding}; background-color: ${btnBg}; color: ${btnText}; text-decoration: none; font-weight: 600; font-size: ${btnFontSize}; border-radius: ${borderRadius};" target="_blank">${label}</a>
           </div>
         `;
       } else if (block.type === 'divider') {
@@ -1005,6 +1022,77 @@ export const NotificationTemplateManager: React.FC = () => {
                                   />
                                 </div>
                               </div>
+                              <div className="grid grid-cols-3 gap-2">
+                                <div className="space-y-1.5">
+                                  <Label className="text-xs">Button Size</Label>
+                                  <Select
+                                    value={selectedBlock.properties.size || 'sm'}
+                                    onValueChange={(v) => {
+                                      const presets: Record<string, { pad: string; font: string }> = {
+                                        sm: { pad: '8px 16px', font: '13px' },
+                                        md: { pad: '10px 20px', font: '14px' },
+                                        lg: { pad: '14px 28px', font: '15px' },
+                                      };
+                                      const p = presets[v] || presets.sm;
+                                      setBlocks(blocks.map(b => b.id === selectedBlock.id ? {
+                                        ...b,
+                                        properties: { ...b.properties, size: v, btnPadding: p.pad, btnFontSize: p.font }
+                                      } : b));
+                                    }}
+                                  >
+                                    <SelectTrigger className="h-9 text-xs">
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="sm">Small</SelectItem>
+                                      <SelectItem value="md">Medium</SelectItem>
+                                      <SelectItem value="lg">Large</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                                <div className="space-y-1.5">
+                                  <Label className="text-xs">Align</Label>
+                                  <Select
+                                    value={selectedBlock.properties.align || 'center'}
+                                    onValueChange={(v) => updateBlockProperty(selectedBlock.id, 'align', v)}
+                                  >
+                                    <SelectTrigger className="h-9 text-xs">
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="left">Left</SelectItem>
+                                      <SelectItem value="center">Center</SelectItem>
+                                      <SelectItem value="right">Right</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                                <div className="space-y-1.5">
+                                  <Label className="text-xs">Font Size</Label>
+                                  <Input
+                                    value={selectedBlock.properties.btnFontSize || '13px'}
+                                    onChange={(e) => updateBlockProperty(selectedBlock.id, 'btnFontSize', e.target.value)}
+                                    placeholder="13px"
+                                  />
+                                </div>
+                              </div>
+                              <div className="grid grid-cols-2 gap-2 items-end">
+                                <div className="space-y-1.5">
+                                  <Label className="text-xs">Button Padding</Label>
+                                  <Input
+                                    value={selectedBlock.properties.btnPadding || '8px 16px'}
+                                    onChange={(e) => updateBlockProperty(selectedBlock.id, 'btnPadding', e.target.value)}
+                                    placeholder="8px 16px"
+                                  />
+                                </div>
+                                <div className="flex items-center space-x-2 pb-2">
+                                  <Switch
+                                    id="btn-full-width"
+                                    checked={Boolean(selectedBlock.properties.fullWidth)}
+                                    onCheckedChange={(checked) => updateBlockProperty(selectedBlock.id, 'fullWidth', checked)}
+                                  />
+                                  <Label htmlFor="btn-full-width" className="text-xs cursor-pointer">Full Width</Label>
+                                </div>
+                              </div>
                             </>
                           )}
 
@@ -1169,26 +1257,40 @@ export const NotificationTemplateManager: React.FC = () => {
                                   </div>
                                 )}
 
-                                {block.type === 'button' && (
-                                  <div style={{ padding, textAlign: align, backgroundColor: bgColor }}>
-                                    <a 
-                                      href="#" 
-                                      onClick={(e) => e.preventDefault()}
-                                      style={{ 
-                                        display: 'inline-block', 
-                                        padding: '12px 24px', 
-                                        backgroundColor: props.bgColor || '#2563eb', 
-                                        color: props.textColor || '#ffffff', 
-                                        textDecoration: 'none', 
-                                        fontWeight: 600, 
-                                        fontSize: '14px', 
-                                        borderRadius: props.borderRadius || '6px' 
-                                      }}
-                                    >
-                                      {props.label || 'Click Here'}
-                                    </a>
-                                  </div>
-                                )}
+                                {block.type === 'button' && (() => {
+                                  const sizeMap: Record<string, { pad: string; font: string }> = {
+                                    sm: { pad: '8px 16px', font: '13px' },
+                                    md: { pad: '10px 20px', font: '14px' },
+                                    lg: { pad: '14px 28px', font: '15px' },
+                                  };
+                                  const sizePreset = sizeMap[props.size || 'sm'] || sizeMap.sm;
+                                  const btnPadding = props.btnPadding || sizePreset.pad;
+                                  const btnFontSize = props.btnFontSize || sizePreset.font;
+                                  const isFullWidth = Boolean(props.fullWidth);
+                                  return (
+                                    <div style={{ padding, textAlign: align, backgroundColor: props.containerBgColor || 'transparent' }}>
+                                      <a 
+                                        href="#" 
+                                        onClick={(e) => e.preventDefault()}
+                                        style={{ 
+                                          display: isFullWidth ? 'block' : 'inline-block',
+                                          width: isFullWidth ? '100%' : undefined,
+                                          boxSizing: 'border-box',
+                                          textAlign: isFullWidth ? 'center' : undefined,
+                                          padding: btnPadding, 
+                                          backgroundColor: props.bgColor || '#2563eb', 
+                                          color: props.textColor || '#ffffff', 
+                                          textDecoration: 'none', 
+                                          fontWeight: 600, 
+                                          fontSize: btnFontSize, 
+                                          borderRadius: props.borderRadius || '6px' 
+                                        }}
+                                      >
+                                        {props.label || 'Click Here'}
+                                      </a>
+                                    </div>
+                                  );
+                                })()}
 
                                 {block.type === 'divider' && (
                                   <div style={{ padding: '0 24px', backgroundColor: bgColor }}>

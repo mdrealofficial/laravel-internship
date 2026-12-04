@@ -35,7 +35,7 @@ const DEFAULT_EMAIL_BODY = `<div style="max-width: 600px; margin: 0 auto; backgr
     Dear {{applicant_name}},<br><br>Thank you for applying to "{{form_title}}" ({{department_name}}).<br><br>Before we proceed to the next stage of selection, please review the complete role description, responsibilities, schedule, requirements, and terms by clicking the button below, and confirm whether you would like to continue.
   </div>
   <div style="padding: 16px 24px; text-align: center;">
-    <a href="{{confirmation_url}}" style="display: inline-block; padding: 12px 24px; background-color: #059669; color: #ffffff; text-decoration: none; font-weight: 600; font-size: 14px; border-radius: 6px;" target="_blank">Review &amp; Confirm Role</a>
+    <a href="{{confirmation_url}}" style="display: inline-block; padding: 8px 18px; background-color: #059669; color: #ffffff; text-decoration: none; font-weight: 600; font-size: 13px; border-radius: 6px;" target="_blank">Review &amp; Confirm Role</a>
   </div>
   <div style="padding: 12px 24px 24px 24px; text-align: left; color: #6b7280; font-size: 14px; line-height: 1.6;">
     Please submit your confirmation (Yes or No) at your earliest convenience.<br><br>Best regards,<br>Team
