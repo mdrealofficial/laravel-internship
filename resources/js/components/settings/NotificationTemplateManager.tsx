@@ -46,6 +46,8 @@ const PLACEHOLDERS = [
   { key: '{{company_name}}', description: 'Company name' },
   { key: '{{verification_url}}', description: 'Certificate verification URL' },
   { key: '{{status_url}}', description: 'Application status check URL' },
+  { key: '{{confirmation_url}}', description: 'Role confirmation link URL' },
+  { key: '{{update_url}}', description: 'Application update link URL' },
   { key: '{{start_date}}', description: 'Internship start date' },
   { key: '{{end_date}}', description: 'Internship end date' },
   { key: '{{interview_time}}', description: 'Scheduled interview date & time' },

@@ -26,18 +26,21 @@ interface SendConfirmationLinkDialogProps {
 }
 
 const DEFAULT_SUBJECT = 'Action Required: Confirm Your Interest in {{form_title}} ({{department_name}})';
-const DEFAULT_EMAIL_BODY = `Dear {{applicant_name}},
-
-Thank you for applying to "{{form_title}}" ({{department_name}}).
-
-Before we proceed to the next stage of selection, please review the complete role description, schedule, requirements, and terms using your personal link below and confirm whether you would like to continue:
-
-{{confirmation_url}}
-
-Please open the link and submit your confirmation (Yes or No) at your earliest convenience.
-
-Best regards,
-Team`;
+const DEFAULT_EMAIL_BODY = `<div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; border: 1px solid #e5e7eb;">
+  <div style="background-color: #4f46e5; padding: 32px 24px; text-align: center; border-bottom: 1px solid #e5e7eb;">
+    <h1 style="margin: 0; font-size: 24px; font-weight: 700; color: #ffffff;">Confirm Your Interest</h1>
+    <p style="margin: 8px 0 0 0; font-size: 14px; color: #ffffff; opacity: 0.8;">{{form_title}} • {{department_name}}</p>
+  </div>
+  <div style="padding: 24px 24px 12px 24px; text-align: left; color: #374151; font-size: 16px; line-height: 1.6;">
+    Dear {{applicant_name}},<br><br>Thank you for applying to "{{form_title}}" ({{department_name}}).<br><br>Before we proceed to the next stage of selection, please review the complete role description, responsibilities, schedule, requirements, and terms by clicking the button below, and confirm whether you would like to continue.
+  </div>
+  <div style="padding: 16px 24px; text-align: center;">
+    <a href="{{confirmation_url}}" style="display: inline-block; padding: 12px 24px; background-color: #059669; color: #ffffff; text-decoration: none; font-weight: 600; font-size: 14px; border-radius: 6px;" target="_blank">Review &amp; Confirm Role</a>
+  </div>
+  <div style="padding: 12px 24px 24px 24px; text-align: left; color: #6b7280; font-size: 14px; line-height: 1.6;">
+    Please submit your confirmation (Yes or No) at your earliest convenience.<br><br>Best regards,<br>Team
+  </div>
+</div>`;
 
 const DEFAULT_SMS_BODY = `Dear {{applicant_name}}, please review the role details for {{form_title}} ({{department_name}}) and confirm if you wish to proceed: {{confirmation_url}}`;
 
@@ -54,6 +57,7 @@ export const SendConfirmationLinkDialog: React.FC<SendConfirmationLinkDialogProp
   const [emailBody, setEmailBody] = useState(DEFAULT_EMAIL_BODY);
   const [smsBody, setSmsBody] = useState(DEFAULT_SMS_BODY);
   const [sending, setSending] = useState(false);
+  const [editRawEmail, setEditRawEmail] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -158,14 +162,34 @@ export const SendConfirmationLinkDialog: React.FC<SendConfirmationLinkDialogProp
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="confirm-email-body" className="text-xs font-semibold">Email Message</Label>
-                <Textarea
-                  id="confirm-email-body"
-                  value={emailBody}
-                  onChange={(e) => setEmailBody(e.target.value)}
-                  rows={7}
-                  className="text-sm"
-                />
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="confirm-email-body" className="text-xs font-semibold">Email Message</Label>
+                  <button
+                    type="button"
+                    onClick={() => setEditRawEmail(!editRawEmail)}
+                    className="text-[11px] font-medium text-primary hover:underline"
+                  >
+                    {editRawEmail ? 'Show Preview' : 'Edit HTML / Text'}
+                  </button>
+                </div>
+                {!editRawEmail && (emailBody.includes('<div') || emailBody.includes('<a ')) ? (
+                  <div
+                    className="rounded-md border bg-slate-50 p-3 max-h-64 overflow-y-auto text-xs"
+                    dangerouslySetInnerHTML={{
+                      __html: emailBody
+                        .replace(/<!-- TEMPLATE_JSON:[\s\S]*?-->/g, '')
+                        .replace(/\{\{email_footer\}\}/g, ''),
+                    }}
+                  />
+                ) : (
+                  <Textarea
+                    id="confirm-email-body"
+                    value={emailBody}
+                    onChange={(e) => setEmailBody(e.target.value)}
+                    rows={7}
+                    className="text-sm font-mono"
+                  />
+                )}
               </div>
             </div>
           )}

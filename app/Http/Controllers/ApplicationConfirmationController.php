@@ -109,13 +109,15 @@ class ApplicationConfirmationController extends Controller
                 return $tpl;
             };
 
+            $cleanEmailBody = preg_replace('/<!--\s*TEMPLATE_JSON:[\s\S]*?-->/', '', $emailBodyTemplate);
+
             try {
                 $subReq = Request::create('/api/supabase-compat/functions/send-notification', 'POST', [
                     'template_key' => 'custom_broadcast',
                     'recipient_email' => $sendEmail ? $app->applicant_email : null,
                     'recipient_phone' => $sendSms ? $app->applicant_phone : null,
                     'subject' => $replaceVars($subjectTemplate),
-                    'body' => $sendEmail ? $replaceVars($emailBodyTemplate) : '',
+                    'body' => $sendEmail ? $replaceVars(trim((string) $cleanEmailBody)) : '',
                     'sms_body' => $sendSms ? $replaceVars($smsBodyTemplate) : '',
                     'campaign_name' => 'Application Role Confirmation',
                     'data' => $vars,
