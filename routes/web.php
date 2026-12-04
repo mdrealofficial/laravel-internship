@@ -8,6 +8,7 @@ use App\Http\Controllers\EdgeFunctionCompatController;
 use App\Http\Controllers\SystemUpdateController;
 use App\Http\Controllers\FormAnalyticsController;
 use App\Http\Controllers\ApplicationUpdateController;
+use App\Http\Controllers\ApplicationConfirmationController;
 
 // Supabase Compatibility API
 Route::prefix('api/supabase-compat')->group(function () {
@@ -33,6 +34,10 @@ Route::get('api/analytics/form-stats', [FormAnalyticsController::class, 'stats']
 Route::post('api/application-update/send-links', [ApplicationUpdateController::class, 'sendLinks']);
 Route::get('api/application-update/load', [ApplicationUpdateController::class, 'load']);
 Route::post('api/application-update/submit', [ApplicationUpdateController::class, 'submit']);
+
+Route::post('api/application-confirmation/send-links', [ApplicationConfirmationController::class, 'sendLinks']);
+Route::get('api/application-confirmation/load', [ApplicationConfirmationController::class, 'load']);
+Route::post('api/application-confirmation/submit', [ApplicationConfirmationController::class, 'submit']);
 
 // Storage Fallback Route (handles requests if symbolic link is broken or missing)
 Route::get('storage/{bucket}/{path}', [StorageCompatController::class, 'serve'])->where('path', '.*');

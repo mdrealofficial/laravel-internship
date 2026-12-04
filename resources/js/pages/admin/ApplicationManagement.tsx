@@ -40,8 +40,9 @@ import {
 import { Checkbox } from '@/components/ui/checkbox';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Search, MoreHorizontal, Eye, Download, UserPlus, Trash2, LayoutGrid, List, Calendar, Sparkles, Clock, Video, MapPin, PhoneCall, Link2, Brain, CheckCircle2, ChevronRight, Loader2, Send } from 'lucide-react';
+import { Search, MoreHorizontal, Eye, Download, UserPlus, Trash2, LayoutGrid, List, Calendar, Sparkles, Clock, Video, MapPin, PhoneCall, Link2, Brain, CheckCircle2, ChevronRight, Loader2, Send, ShieldCheck, XCircle } from 'lucide-react';
 import { SendUpdateLinkDialog } from '@/components/admin/SendUpdateLinkDialog';
+import { SendConfirmationLinkDialog } from '@/components/admin/SendConfirmationLinkDialog';
 import { Application, ApplicationForm, ApplicationStatus, FormField, Department } from '@/types/database';
 import { format } from 'date-fns';
 import { getAssetUrl } from '@/lib/utils';
@@ -84,6 +85,10 @@ export default function ApplicationManagement() {
   const [updateLinkIds, setUpdateLinkIds] = useState<string[]>([]);
   const [updateLinkLabel, setUpdateLinkLabel] = useState<string>('');
   const [updateLinkDialogOpen, setUpdateLinkDialogOpen] = useState(false);
+  const [confirmationFilter, setConfirmationFilter] = useState<string>('all');
+  const [confirmLinkIds, setConfirmLinkIds] = useState<string[]>([]);
+  const [confirmLinkLabel, setConfirmLinkLabel] = useState<string>('');
+  const [confirmLinkDialogOpen, setConfirmLinkDialogOpen] = useState(false);
 
   const batchNames = Array.from(
     new Set(
@@ -488,7 +493,11 @@ export default function ApplicationManagement() {
       const matchesForm = selectedFormFilter === 'all' || app.form_id === selectedFormFilter;
       const matchesDept = selectedDeptFilter === 'all' || (app.department_id || app.form?.department_id) === selectedDeptFilter;
       const matchesBatch = selectedBatchFilter === 'all' || app.form?.batch_name === selectedBatchFilter;
-      return matchesSearch && matchesStatus && matchesForm && matchesDept && matchesBatch;
+      const matchesConfirmation =
+        confirmationFilter === 'all' ||
+        (confirmationFilter === 'not_sent' && !app.confirmation_status) ||
+        app.confirmation_status === confirmationFilter;
+      return matchesSearch && matchesStatus && matchesForm && matchesDept && matchesBatch && matchesConfirmation;
     });
 
     return [...filtered].sort((a, b) => {
@@ -635,6 +644,18 @@ export default function ApplicationManagement() {
               <SelectItem value="rejected">Rejected</SelectItem>
             </SelectContent>
           </Select>
+          <Select value={confirmationFilter} onValueChange={setConfirmationFilter}>
+            <SelectTrigger className="w-44">
+              <SelectValue placeholder="Confirmation" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Confirmations</SelectItem>
+              <SelectItem value="confirmed">Confirmed (Yes)</SelectItem>
+              <SelectItem value="pending">Awaiting Reply</SelectItem>
+              <SelectItem value="declined">Declined (No)</SelectItem>
+              <SelectItem value="not_sent">Not Sent</SelectItem>
+            </SelectContent>
+          </Select>
           <Select value={sortBy} onValueChange={setSortBy}>
             <SelectTrigger className="w-48">
               <SelectValue placeholder="Sort by" />
@@ -664,6 +685,19 @@ export default function ApplicationManagement() {
                 <SelectItem value="rejected">Rejected</SelectItem>
               </SelectContent>
             </Select>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setConfirmLinkIds(selectedApplications);
+                setConfirmLinkLabel(`${selectedApplications.length} selected applicant${selectedApplications.length === 1 ? '' : 's'}`);
+                setConfirmLinkDialogOpen(true);
+              }}
+              className="flex items-center gap-2 border-emerald-300 text-emerald-700 hover:bg-emerald-50"
+            >
+              <ShieldCheck className="h-4 w-4" />
+              Send Confirmation Check
+            </Button>
             <Button
               variant="outline"
               size="sm"
@@ -709,6 +743,7 @@ export default function ApplicationManagement() {
                   <TableHead>Applicant</TableHead>
                   <TableHead>Form</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead>Confirmation</TableHead>
                   <TableHead>Delivery Status</TableHead>
                   <TableHead>Skill Score</TableHead>
                   <TableHead>Applied</TableHead>
@@ -718,19 +753,29 @@ export default function ApplicationManagement() {
               <TableBody>
                 {loading ? (
                   <TableRow>
-                    <TableCell colSpan={8} className="text-center py-8">
+                    <TableCell colSpan={9} className="text-center py-8">
                       Loading...
                     </TableCell>
                   </TableRow>
                 ) : filteredApplications.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                    <TableCell colSpan={9} className="text-center py-8 text-muted-foreground">
                       No applications found.
                     </TableCell>
                   </TableRow>
                 ) : (
-                  filteredApplications.map((app) => (
-                    <TableRow key={app.id}>
+                  filteredApplications.map((app) => {
+                    const rowColorClass =
+                      app.confirmation_status === 'confirmed'
+                        ? 'bg-emerald-50/70 hover:bg-emerald-100/60 border-l-4 border-l-emerald-500'
+                        : app.confirmation_status === 'declined'
+                        ? 'bg-rose-50/70 hover:bg-rose-100/60 border-l-4 border-l-rose-500'
+                        : app.confirmation_status === 'pending'
+                        ? 'bg-amber-50/60 hover:bg-amber-100/50 border-l-4 border-l-amber-400'
+                        : '';
+
+                    return (
+                    <TableRow key={app.id} className={rowColorClass}>
                       <TableCell>
                         <Checkbox
                           checked={selectedApplications.includes(app.id)}
@@ -755,6 +800,31 @@ export default function ApplicationManagement() {
                       </TableCell>
                       <TableCell>
                         <Badge variant={statusColors[app.status]}>{app.status}</Badge>
+                      </TableCell>
+                      <TableCell>
+                        {app.confirmation_status === 'confirmed' ? (
+                          <Badge className="bg-emerald-600 hover:bg-emerald-600 text-white gap-1">
+                            <CheckCircle2 className="h-3 w-3" />
+                            Yes (Confirmed)
+                          </Badge>
+                        ) : app.confirmation_status === 'declined' ? (
+                          <div className="space-y-0.5" title={app.confirmation_note || undefined}>
+                            <Badge variant="destructive" className="gap-1">
+                              <XCircle className="h-3 w-3" />
+                              No (Declined)
+                            </Badge>
+                            {app.confirmation_note && (
+                              <p className="text-[11px] text-rose-700 max-w-[160px] truncate">{app.confirmation_note}</p>
+                            )}
+                          </div>
+                        ) : app.confirmation_status === 'pending' ? (
+                          <Badge variant="outline" className="bg-amber-100/80 text-amber-800 border-amber-300 gap-1">
+                            <Clock className="h-3 w-3" />
+                            Awaiting Reply
+                          </Badge>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">—</span>
+                        )}
                       </TableCell>
                       <TableCell>
                         {app.delivery_status ? (
@@ -806,7 +876,8 @@ export default function ApplicationManagement() {
                         </div>
                       </TableCell>
                     </TableRow>
-                  ))
+                    );
+                  })
                 )}
               </TableBody>
             </Table>
@@ -1006,6 +1077,45 @@ export default function ApplicationManagement() {
                       <SelectItem value="rejected">Rejected</SelectItem>
                     </SelectContent>
                   </Select>
+                </div>
+
+                <div className="rounded-lg border p-3.5 space-y-2 bg-muted/30">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-semibold">Role Confirmation</span>
+                    {detailApplication.confirmation_status === 'confirmed' ? (
+                      <Badge className="bg-emerald-600 text-white">Confirmed (Yes)</Badge>
+                    ) : detailApplication.confirmation_status === 'declined' ? (
+                      <Badge variant="destructive">Declined (No)</Badge>
+                    ) : detailApplication.confirmation_status === 'pending' ? (
+                      <Badge variant="outline" className="bg-amber-100 text-amber-800 border-amber-300">Awaiting Reply</Badge>
+                    ) : (
+                      <Badge variant="outline">Not Sent</Badge>
+                    )}
+                  </div>
+                  {detailApplication.confirmation_responded_at && (
+                    <p className="text-xs text-muted-foreground">
+                      Responded: {format(new Date(detailApplication.confirmation_responded_at), 'MMM d, yyyy h:mm a')}
+                    </p>
+                  )}
+                  {detailApplication.confirmation_note && (
+                    <p className="text-xs bg-background border rounded p-2 text-foreground">
+                      <span className="font-medium">Reason:</span> {detailApplication.confirmation_note}
+                    </p>
+                  )}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setConfirmLinkIds([detailApplication.id]);
+                      setConfirmLinkLabel(detailApplication.applicant_name);
+                      setConfirmLinkDialogOpen(true);
+                    }}
+                    className="w-full mt-1"
+                  >
+                    <ShieldCheck className="h-3.5 w-3.5 mr-1.5 text-emerald-600" />
+                    {detailApplication.confirmation_status ? 'Re-send Confirmation Link' : 'Send Confirmation Link'}
+                  </Button>
                 </div>
 
                 <div className="space-y-4">
@@ -1313,6 +1423,17 @@ export default function ApplicationManagement() {
         applicationIds={updateLinkIds}
         recipientLabel={updateLinkLabel}
         onSuccess={() => setSelectedApplications([])}
+      />
+
+      <SendConfirmationLinkDialog
+        open={confirmLinkDialogOpen}
+        onOpenChange={setConfirmLinkDialogOpen}
+        applicationIds={confirmLinkIds}
+        recipientLabel={confirmLinkLabel}
+        onSuccess={() => {
+          setSelectedApplications([]);
+          fetchApplications();
+        }}
       />
     </DashboardLayout>
   );

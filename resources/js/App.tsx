@@ -26,6 +26,7 @@ import StaffAssessments from "./pages/staff/StaffAssessments";
 import StaffSettings from "./pages/staff/StaffSettings";
 import ApplicationForm from "./pages/apply/ApplicationForm";
 import ApplicationStatusCheck from "./pages/apply/ApplicationStatusCheck";
+import ConfirmApplication from "./pages/apply/ConfirmApplication";
 import JobFormBuilder from "./pages/admin/JobFormBuilder";
 import JobApplicationManagement from "./pages/admin/JobApplicationManagement";
 import JobApplicationForm from "./pages/apply/JobApplicationForm";
@@ -55,6 +56,7 @@ const App = () => (
             <Route path="/jobs" element={<Navigate to="/" replace />} />
             <Route path="/apply/:slug" element={<ApplicationForm />} />
             <Route path="/apply/job/:slug" element={<JobApplicationForm />} />
+            <Route path="/confirm-application/:token" element={<ConfirmApplication />} />
             <Route path="/status" element={<ApplicationStatusCheck />} />
             
             {/* Admin Routes */}

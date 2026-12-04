@@ -93,6 +93,10 @@ export interface Certificate {
   qr_code_data: string | null;
   template_type: string | null;
   delivery_status?: string | null;
+  confirmation_status?: 'pending' | 'confirmed' | 'declined' | null;
+  confirmation_sent_at?: string | null;
+  confirmation_responded_at?: string | null;
+  confirmation_note?: string | null;
   created_at: string;
   updated_at: string;
   // Joined data
@@ -180,6 +184,10 @@ export interface Application {
   reviewed_by: string | null;
   reviewed_at: string | null;
   delivery_status?: string | null;
+  confirmation_status?: 'pending' | 'confirmed' | 'declined' | null;
+  confirmation_sent_at?: string | null;
+  confirmation_responded_at?: string | null;
+  confirmation_note?: string | null;
   skill_score?: number | null;
   interview_scheduled_at?: string | null;
   interview_meeting_link?: string | null;

@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'api/supabase-compat/*',
             'api/analytics/*',
             'api/application-update/*',
+            'api/application-confirmation/*',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
