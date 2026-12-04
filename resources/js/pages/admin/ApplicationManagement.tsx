@@ -40,7 +40,7 @@ import {
 import { Checkbox } from '@/components/ui/checkbox';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Search, MoreHorizontal, Eye, Download, UserPlus, Trash2, LayoutGrid, List, Calendar, Sparkles, Clock, Video, MapPin, PhoneCall, Link2, Brain, CheckCircle2, ChevronRight, Loader2, Send, ShieldCheck, XCircle } from 'lucide-react';
+import { Search, MoreHorizontal, Eye, Download, UserPlus, Trash2, LayoutGrid, List, Calendar, Sparkles, Clock, Video, MapPin, PhoneCall, Link2, Brain, CheckCircle2, ChevronRight, Loader2, Send, ShieldCheck, XCircle, Archive, ArchiveRestore } from 'lucide-react';
 import { SendUpdateLinkDialog } from '@/components/admin/SendUpdateLinkDialog';
 import { SendConfirmationLinkDialog } from '@/components/admin/SendConfirmationLinkDialog';
 import { Application, ApplicationForm, ApplicationStatus, FormField, Department } from '@/types/database';
@@ -89,6 +89,7 @@ export default function ApplicationManagement() {
   const [confirmLinkIds, setConfirmLinkIds] = useState<string[]>([]);
   const [confirmLinkLabel, setConfirmLinkLabel] = useState<string>('');
   const [confirmLinkDialogOpen, setConfirmLinkDialogOpen] = useState(false);
+  const [showArchived, setShowArchived] = useState(false);
 
   const batchNames = Array.from(
     new Set(
@@ -484,8 +485,28 @@ export default function ApplicationManagement() {
     a.click();
   };
 
+  const handleArchiveApplications = async (ids: string[], archive: boolean) => {
+    if (ids.length === 0) return;
+    const { error } = await supabase
+      .from('applications')
+      .update({ is_archived: archive })
+      .in('id', ids);
+
+    if (error) {
+      toast.error(`Failed to ${archive ? 'archive' : 'unarchive'} applications`);
+    } else {
+      toast.success(`${ids.length} application${ids.length === 1 ? '' : 's'} ${archive ? 'archived' : 'restored from archive'}`);
+      setSelectedApplications([]);
+      if (detailApplication && ids.includes(detailApplication.id)) {
+        setDetailApplication({ ...detailApplication, is_archived: archive });
+      }
+      fetchApplications();
+    }
+  };
+
   const getFilteredApplications = () => {
     const filtered = applications.filter((app) => {
+      const matchesArchive = Boolean(app.is_archived) === showArchived;
       const matchesSearch =
         app.applicant_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         app.applicant_email.toLowerCase().includes(searchTerm.toLowerCase());
@@ -497,7 +518,7 @@ export default function ApplicationManagement() {
         confirmationFilter === 'all' ||
         (confirmationFilter === 'not_sent' && !app.confirmation_status) ||
         app.confirmation_status === confirmationFilter;
-      return matchesSearch && matchesStatus && matchesForm && matchesDept && matchesBatch && matchesConfirmation;
+      return matchesArchive && matchesSearch && matchesStatus && matchesForm && matchesDept && matchesBatch && matchesConfirmation;
     });
 
     return [...filtered].sort((a, b) => {
@@ -547,8 +568,49 @@ export default function ApplicationManagement() {
     <DashboardLayout>
       <div className="space-y-6">
         <div className="flex items-center justify-between flex-wrap gap-4">
-          <h1 className="text-2xl font-bold">Applications</h1>
           <div className="flex items-center gap-3">
+            <h1 className="text-2xl font-bold">{showArchived ? 'Archived Applications' : 'Applications'}</h1>
+            {showArchived && (
+              <Badge variant="secondary" className="text-xs">Viewing Archive</Badge>
+            )}
+          </div>
+          <div className="flex items-center gap-3 flex-wrap">
+            {!showArchived && applications.some(a => !a.is_archived && a.status === 'rejected') && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  const rejectedIds = applications
+                    .filter(a => !a.is_archived && a.status === 'rejected')
+                    .map(a => a.id);
+                  handleArchiveApplications(rejectedIds, true);
+                }}
+                className="border-amber-300 text-amber-800 hover:bg-amber-50"
+              >
+                <Archive className="h-4 w-4 mr-1.5" />
+                Archive Rejected ({applications.filter(a => !a.is_archived && a.status === 'rejected').length})
+              </Button>
+            )}
+            <Button
+              variant={showArchived ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => {
+                setShowArchived(!showArchived);
+                setSelectedApplications([]);
+              }}
+            >
+              {showArchived ? (
+                <>
+                  <ArchiveRestore className="h-4 w-4 mr-1.5" />
+                  Back to Active
+                </>
+              ) : (
+                <>
+                  <Archive className="h-4 w-4 mr-1.5" />
+                  Archived ({applications.filter(a => Boolean(a.is_archived)).length})
+                </>
+              )}
+            </Button>
             <div className="flex items-center border rounded-md p-0.5 bg-background shadow-sm">
               <Button
                 variant={viewMode === 'table' ? 'secondary' : 'ghost'}
@@ -710,6 +772,24 @@ export default function ApplicationManagement() {
             >
               <Send className="h-4 w-4" />
               Send Update Link
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => handleArchiveApplications(selectedApplications, !showArchived)}
+              className="flex items-center gap-2"
+            >
+              {showArchived ? (
+                <>
+                  <ArchiveRestore className="h-4 w-4" />
+                  Unarchive Selected
+                </>
+              ) : (
+                <>
+                  <Archive className="h-4 w-4" />
+                  Archive Selected
+                </>
+              )}
             </Button>
             <Button
               variant="destructive"
@@ -1381,6 +1461,25 @@ export default function ApplicationManagement() {
                     Create Intern Account
                   </Button>
                 )}
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => handleArchiveApplications([detailApplication.id], !detailApplication.is_archived)}
+                  className="w-full"
+                >
+                  {detailApplication.is_archived ? (
+                    <>
+                      <ArchiveRestore className="h-4 w-4 mr-2" />
+                      Restore from Archive
+                    </>
+                  ) : (
+                    <>
+                      <Archive className="h-4 w-4 mr-2" />
+                      Archive Application
+                    </>
+                  )}
+                </Button>
               </div>
             </>
           )}

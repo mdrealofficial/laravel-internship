@@ -180,6 +180,7 @@ export interface Application {
   applicant_email: string;
   applicant_phone: string | null;
   status: ApplicationStatus;
+  is_archived?: boolean;
   admin_notes: string | null;
   reviewed_by: string | null;
   reviewed_at: string | null;
