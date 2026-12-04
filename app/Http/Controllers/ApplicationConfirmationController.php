@@ -175,7 +175,7 @@ class ApplicationConfirmationController extends Controller
         $selectedResponses = [];
         $confFieldIds = $form->seo_meta['confirmation_field_ids'] ?? [];
         if (is_array($confFieldIds) && count($confFieldIds) > 0) {
-            $respRows = ApplicationResponse::with('field')
+            $respRows = ApplicationResponse::with('formField')
                 ->where('application_id', $app->id)
                 ->whereIn('field_id', $confFieldIds)
                 ->get()
@@ -183,7 +183,7 @@ class ApplicationConfirmationController extends Controller
 
             foreach ($confFieldIds as $fid) {
                 $row = $respRows->get($fid);
-                if (!$row || !$row->field) {
+                if (!$row || !$row->formField) {
                     continue;
                 }
                 $rawVal = $row->response_value ?? $row->file_url ?? '';
@@ -195,7 +195,7 @@ class ApplicationConfirmationController extends Controller
 
                 $selectedResponses[] = [
                     'field_id' => $fid,
-                    'label' => $row->field->label,
+                    'label' => $row->formField->label,
                     'value' => $displayVal,
                 ];
             }
