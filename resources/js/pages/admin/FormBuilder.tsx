@@ -81,6 +81,7 @@ interface SeoMetaConfig {
     preferred_skills?: string;
     benefits?: string;
   }>;
+  confirmation_field_ids?: string[];
 }
 
 export default function FormBuilder() {
@@ -902,6 +903,46 @@ export default function FormBuilder() {
                                   />
                                   <Label htmlFor={`pos-${pos.id}`} className="text-xs cursor-pointer">
                                     {pos.title}
+                                  </Label>
+                                </div>
+                              );
+                            })
+                          )}
+                        </div>
+                      </div>
+
+                      {/* CONFIRMATION PAGE FIELDS */}
+                      <div className="space-y-2">
+                        <Label className="text-xs font-semibold">
+                          Confirmation Page Fields
+                        </Label>
+                        <p className="text-[11px] text-muted-foreground">
+                          Select form fields (e.g. Internship Mode) whose submitted answer should be shown to the applicant on their Role Confirmation page.
+                        </p>
+                        <div className="space-y-2 border rounded-md p-3 max-h-40 overflow-y-auto bg-background">
+                          {fields.length === 0 ? (
+                            <p className="text-xs text-muted-foreground">Add form questions first to select them here.</p>
+                          ) : (
+                            fields.map((f) => {
+                              const selectedIds = seoMeta.confirmation_field_ids || [];
+                              const checked = selectedIds.includes(f.id);
+                              return (
+                                <div key={f.id} className="flex items-center space-x-2">
+                                  <Checkbox
+                                    id={`conf-field-${f.id}`}
+                                    checked={checked}
+                                    onCheckedChange={(isChecked) => {
+                                      const next = isChecked
+                                        ? [...selectedIds, f.id]
+                                        : selectedIds.filter(id => id !== f.id);
+                                      setSeoMeta(prev => ({
+                                        ...prev,
+                                        confirmation_field_ids: next,
+                                      }));
+                                    }}
+                                  />
+                                  <Label htmlFor={`conf-field-${f.id}`} className="text-xs cursor-pointer">
+                                    {f.label}
                                   </Label>
                                 </div>
                               );

@@ -145,6 +145,7 @@ export interface ApplicationForm {
       preferred_skills?: string;
       benefits?: string;
     }>;
+    confirmation_field_ids?: string[];
   } | null;
   is_active: boolean;
   deadline: string | null;

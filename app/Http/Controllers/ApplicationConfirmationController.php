@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Application;
+use App\Models\ApplicationResponse;
 use App\Models\Department;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -171,6 +172,35 @@ class ApplicationConfirmationController extends Controller
 
         $deptName = $app->department?->name ?? $form->department?->name ?? null;
 
+        $selectedResponses = [];
+        $confFieldIds = $form->seo_meta['confirmation_field_ids'] ?? [];
+        if (is_array($confFieldIds) && count($confFieldIds) > 0) {
+            $respRows = ApplicationResponse::with('field')
+                ->where('application_id', $app->id)
+                ->whereIn('field_id', $confFieldIds)
+                ->get()
+                ->keyBy('field_id');
+
+            foreach ($confFieldIds as $fid) {
+                $row = $respRows->get($fid);
+                if (!$row || !$row->field) {
+                    continue;
+                }
+                $rawVal = $row->response_value ?? $row->file_url ?? '';
+                if ($rawVal === '') {
+                    continue;
+                }
+                $decoded = json_decode($rawVal, true);
+                $displayVal = is_array($decoded) ? implode(', ', $decoded) : $rawVal;
+
+                $selectedResponses[] = [
+                    'field_id' => $fid,
+                    'label' => $row->field->label,
+                    'value' => $displayVal,
+                ];
+            }
+        }
+
         return response()->json([
             'application' => [
                 'id' => $app->id,
@@ -185,6 +215,7 @@ class ApplicationConfirmationController extends Controller
             ],
             'form' => $form,
             'departments' => $departments,
+            'selected_responses' => $selectedResponses,
         ]);
     }
 

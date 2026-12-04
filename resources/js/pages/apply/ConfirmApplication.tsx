@@ -45,6 +45,7 @@ export default function ConfirmApplication() {
   const [application, setApplication] = useState<LoadedApplication | null>(null);
   const [form, setForm] = useState<AppForm | null>(null);
   const [departments, setDepartments] = useState<{ id: string; name: string }[]>([]);
+  const [selectedResponses, setSelectedResponses] = useState<{ field_id: string; label: string; value: string }[]>([]);
   const [selectedDeptId, setSelectedDeptId] = useState<string>('');
   const [agreedRead, setAgreedRead] = useState(false);
   const [showDeclineBox, setShowDeclineBox] = useState(false);
@@ -65,6 +66,7 @@ export default function ConfirmApplication() {
         });
         setApplication(data.application);
         setForm(data.form);
+        setSelectedResponses(data.selected_responses || []);
         const depts: { id: string; name: string }[] = data.departments || [];
         setDepartments(depts);
         if (data.application?.department_id) {
@@ -297,6 +299,23 @@ export default function ConfirmApplication() {
           </div>
 
           <CardContent className="p-6 sm:p-8 space-y-6 bg-white">
+            {/* Applicant's Selected Form Choices (e.g. Internship Mode) */}
+            {selectedResponses.length > 0 && (
+              <div className="rounded-xl border border-indigo-200 bg-indigo-50/60 p-4 sm:p-5 space-y-2.5">
+                <p className="text-xs font-bold uppercase tracking-wider text-indigo-700">
+                  Your Selected Application Details
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {selectedResponses.map((item) => (
+                    <div key={item.field_id} className="rounded-lg bg-white border border-indigo-100 px-3.5 py-2.5">
+                      <span className="text-[11px] font-medium text-slate-500 block">{item.label}</span>
+                      <span className="text-sm font-semibold text-slate-900">{item.value}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Compensation & Work Environment */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-5">
