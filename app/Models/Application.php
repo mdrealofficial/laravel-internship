@@ -9,7 +9,7 @@ class Application extends Model
 {
     use HasUuids;
 
-    protected $fillable = ['id', 'form_id', 'form_type', 'department_id', 'applicant_name', 'applicant_email', 'applicant_phone', 'status', 'admin_notes', 'reviewed_by', 'reviewed_at', 'delivery_status', 'confirmation_status', 'confirmation_sent_at', 'confirmation_responded_at', 'confirmation_note', 'skill_score', 'interview_scheduled_at', 'interview_meeting_link', 'interview_type', 'ai_screening'];
+    protected $fillable = ['id', 'form_id', 'form_type', 'department_id', 'applicant_name', 'applicant_email', 'applicant_phone', 'status', 'admin_notes', 'reviewed_by', 'reviewed_at', 'delivery_status', 'confirmation_status', 'confirmation_token', 'confirmation_sent_at', 'confirmation_responded_at', 'confirmation_note', 'skill_score', 'interview_scheduled_at', 'interview_meeting_link', 'interview_type', 'ai_screening'];
 
     protected $casts = [
         'reviewed_at' => 'datetime',

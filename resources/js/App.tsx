@@ -56,6 +56,7 @@ const App = () => (
             <Route path="/jobs" element={<Navigate to="/" replace />} />
             <Route path="/apply/:slug" element={<ApplicationForm />} />
             <Route path="/apply/job/:slug" element={<JobApplicationForm />} />
+            <Route path="/c/:token" element={<ConfirmApplication />} />
             <Route path="/confirm-application/:token" element={<ConfirmApplication />} />
             <Route path="/status" element={<ApplicationStatusCheck />} />
             

@@ -6,24 +6,34 @@ use App\Models\Application;
 use App\Models\Department;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class ApplicationConfirmationController extends Controller
 {
     private function generateToken(Application $app): string
     {
-        $payload = json_encode([
-            'id' => $app->id,
-            'email' => $app->applicant_email,
-            'purpose' => 'confirmation',
-        ]);
-        $encoded = rtrim(strtr(base64_encode($payload), '+/', '-_'), '=');
-        $sig = hash_hmac('sha256', $encoded, config('app.key'));
-        return "{$encoded}.{$sig}";
+        do {
+            $token = Str::random(12);
+        } while (Application::where('confirmation_token', $token)->exists());
+
+        $app->confirmation_token = $token;
+        return $token;
     }
 
     private function verifyToken(?string $token): ?Application
     {
-        if (!$token || !str_contains($token, '.')) {
+        if (!$token) {
+            return null;
+        }
+
+        // Short token lookup
+        $app = Application::where('confirmation_token', $token)->first();
+        if ($app) {
+            return $app;
+        }
+
+        // Legacy HMAC token fallback
+        if (!str_contains($token, '.')) {
             return null;
         }
 
@@ -82,7 +92,7 @@ class ApplicationConfirmationController extends Controller
             }
 
             $token = $this->generateToken($app);
-            $confirmationUrl = url("/confirm-application/{$token}");
+            $confirmationUrl = url("/c/{$token}");
             $deptName = $app->department?->name ?? $form->department?->name ?? 'General';
 
             $vars = [
